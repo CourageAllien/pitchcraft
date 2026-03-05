@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PitchCraft — Interactive Sales Presentations That Close Deals</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --blue:#2563EB;--blue-dk:#1D4ED8;--blue-lt:#EFF6FF;
+  --text:#0F172A;--muted:#64748B;--border:#E2E8F0;
+  --bg:#F8F9FB;--white:#fff;--surface:#F1F5F9;
+  --green:#15803D;--gbg:#DCFCE7;--gborder:#BBF7D0;
+  --amber:#A16207;--abg:#FEF9C3;
+  --red:#DC2626;--rbg:#FEE2E2;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Geist',system-ui,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+
+/* PAGE VISIBILITY */
+.page{display:none}.page.active{display:block}
+
+/* ── SHARED NAV ── */
+nav{
+  position:sticky;top:0;z-index:200;
+  background:rgba(248,249,251,.9);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  height:62px;padding:0 40px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.nav-logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:.95rem;color:var(--text);text-decoration:none;cursor:pointer}
+.nav-gem{width:30px;height:30px;border-radius:8px;background:var(--blue);display:flex;align-items:center;justify-content:center;color:white;font-size:.68rem;font-weight:800}
+.nav-links{display:flex;gap:28px;list-style:none}
+.nav-links a{font-size:.875rem;font-weight:500;color:var(--muted);text-decoration:none;cursor:pointer;transition:color .15s}
+.nav-links a:hover{color:var(--text)}
+.nav-right{display:flex;align-items:center;gap:10px}
+.btn-ghost{padding:8px 18px;font-size:.875rem;font-weight:600;font-family:inherit;background:none;border:1px solid var(--border);border-radius:8px;color:var(--text);cursor:pointer;transition:all .15s}
+.btn-ghost:hover{background:white;border-color:#CBD5E1}
+.btn-nav{padding:8px 20px;font-size:.875rem;font-weight:700;font-family:inherit;background:var(--blue);border:none;border-radius:8px;color:white;cursor:pointer;transition:all .15s}
+.btn-nav:hover{background:var(--blue-dk);transform:translateY(-1px);box-shadow:0 4px 14px rgba(37,99,235,.3)}
+
+/* ── HERO ── */
+.hero{text-align:center;padding:80px 24px 0;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle,#CBD5E1 1.3px,transparent 1.3px);background-size:28px 28px;opacity:.5;pointer-events:none}
+.hero::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 75% 55% at 50% 20%,transparent 20%,var(--bg) 100%);pointer-events:none}
+.hero-inner{position:relative;z-index:2}
+.announce-pill{display:inline-flex;align-items:center;gap:8px;font-size:.75rem;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);margin-bottom:28px}
+.adot{width:7px;height:7px;border-radius:50%;background:var(--blue);animation:blink 2s ease infinite}
+.alink{color:var(--blue);font-weight:700;text-decoration:none;cursor:pointer}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.hero h1{font-family:'Instrument Serif',Georgia,serif;font-size:clamp(2.8rem,6vw,5.2rem);font-weight:400;line-height:1.07;color:var(--text);letter-spacing:-.5px;max-width:760px;margin:0 auto 22px}
+.hero h1 em{font-style:italic;color:var(--blue)}
+.hero-sub{font-size:1.05rem;color:var(--muted);max-width:480px;margin:0 auto 16px;line-height:1.7}
+.free-pill{display:inline-flex;align-items:center;gap:7px;background:var(--gbg);color:var(--green);font-size:.82rem;font-weight:700;padding:7px 16px;border-radius:20px;margin-bottom:32px}
+.hero-acts{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:64px;flex-wrap:wrap}
+.btn-hero{padding:14px 30px;font-size:.95rem;font-weight:700;font-family:inherit;background:var(--blue);border:none;border-radius:9px;color:white;cursor:pointer;transition:all .2s;box-shadow:0 2px 12px rgba(37,99,235,.25)}
+.btn-hero:hover{background:var(--blue-dk);transform:translateY(-2px);box-shadow:0 8px 24px rgba(37,99,235,.35)}
+.btn-hero-out{padding:14px 30px;font-size:.95rem;font-weight:600;font-family:inherit;background:white;border:1.5px solid var(--border);border-radius:9px;color:var(--text);cursor:pointer;transition:all .2s}
+.btn-hero-out:hover{border-color:#94A3B8;transform:translateY(-2px);box-shadow:0 4px 14px rgba(0,0,0,.07)}
+
+/* ── SCREENSHOT ── */
+.shot-wrap{display:flex;justify-content:center;padding:0 32px;position:relative;z-index:2}
+.shot-frame{width:100%;max-width:880px;background:white;border-radius:16px 16px 0 0;border:1.5px solid var(--border);border-bottom:none;box-shadow:0 -4px 60px rgba(0,0,0,.09),0 24px 80px rgba(0,0,0,.07);overflow:hidden;transform:perspective(1400px) rotateX(4deg);transform-origin:bottom center}
+.chrome{background:#F8F9FB;border-bottom:1px solid var(--border);padding:10px 14px;display:flex;align-items:center;gap:10px}
+.chrome-dots{display:flex;gap:5px}
+.cdot{width:11px;height:11px;border-radius:50%}
+.cdot.r{background:#FF5F56}.cdot.y{background:#FFBD2E}.cdot.g{background:#27C93F}
+.chrome-url{flex:1;background:white;border:1px solid var(--border);border-radius:6px;padding:5px 12px;font-size:.73rem;color:var(--muted);display:flex;align-items:center;gap:6px}
+.app{background:#F8F9FB;display:grid;grid-template-columns:210px 1fr 256px;min-height:460px}
+.sb{background:white;border-right:1px solid var(--border);padding:18px 14px}
+.sb-logo{display:flex;align-items:center;gap:7px;font-weight:700;font-size:.83rem;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.sb-icon{width:22px;height:22px;border-radius:6px;background:var(--blue);display:flex;align-items:center;justify-content:center;color:white;font-size:.6rem;font-weight:800}
+.sb-lbl{font-size:.62rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#94A3B8;margin:14px 0 5px}
+.sb-item{display:flex;align-items:center;gap:7px;padding:7px 9px;border-radius:7px;cursor:pointer;font-size:.78rem;font-weight:500;color:var(--muted);margin-bottom:1px;transition:all .15s}
+.sb-item.on{background:var(--blue-lt);color:var(--blue);font-weight:600}
+.sb-search{background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:7px 11px;display:flex;align-items:center;gap:7px;font-size:.76rem;color:var(--muted);margin-bottom:12px}
+.main{padding:20px 20px}
+.main-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.main-title{font-size:.97rem;font-weight:700}
+.main-btn{background:var(--blue);color:white;border:none;padding:7px 13px;border-radius:7px;font-size:.73rem;font-weight:700;font-family:inherit;cursor:pointer}
+.cards{display:flex;flex-direction:column;gap:9px}
+.pcard{background:white;border:1px solid var(--border);border-radius:10px;padding:13px 15px;cursor:pointer;transition:all .15s}
+.pcard:hover{border-color:#93C5FD;box-shadow:0 2px 12px rgba(37,99,235,.07)}
+.pcard.on{border-color:var(--blue);box-shadow:0 2px 12px rgba(37,99,235,.1)}
+.pc-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:7px}
+.pc-name{font-size:.8rem;font-weight:700}
+.badge{font-size:.63rem;font-weight:700;padding:2px 8px;border-radius:4px}
+.bl{background:var(--gbg);color:var(--green)}.bd{background:var(--abg);color:var(--amber)}
+.pc-from{font-size:.71rem;color:var(--muted);margin-bottom:5px}
+.pc-stats{display:flex;gap:12px}
+.pc-stat{font-size:.68rem;font-weight:600;color:var(--muted)}
+.pc-stat span{color:var(--text);font-weight:700}
+.panel{background:white;border-left:1px solid var(--border);padding:16px 14px;overflow:hidden}
+.ph{display:flex;align-items:center;gap:8px;margin-bottom:13px;padding-bottom:11px;border-bottom:1px solid var(--border)}
+.pav{width:27px;height:27px;border-radius:8px;background:linear-gradient(135deg,#667EEA,#764BA2);display:flex;align-items:center;justify-content:center;font-size:.62rem;font-weight:700;color:white;flex-shrink:0}
+.pn{font-size:.78rem;font-weight:700}.ps{font-size:.66rem;color:var(--muted)}
+.slide-prev{width:100%;aspect-ratio:16/9;border-radius:8px;background:linear-gradient(135deg,#0F172A,#1E3A5F);margin-bottom:7px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.sp-text{font-family:'Instrument Serif',serif;font-size:.95rem;color:white;text-align:center;padding:10px;line-height:1.3}
+.sp-text em{color:#60A5FA;font-style:italic}
+.sp-bar{position:absolute;bottom:8px;left:8px;right:8px;height:3px;background:rgba(255,255,255,.12);border-radius:2px}
+.sp-fill{height:100%;width:27%;background:var(--blue);border-radius:2px}
+.smini{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.sm{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:6px 9px;display:flex;align-items:center;justify-content:space-between;font-size:.68rem;font-weight:600;cursor:pointer}
+.sm:hover{border-color:var(--blue);color:var(--blue)}
+.sm-num{color:var(--muted);font-size:.62rem}
+.pa{margin-top:8px;padding-top:10px;border-top:1px solid var(--border)}
+.pa-title{font-size:.65rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.pa-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.pa-lbl{font-size:.7rem;color:var(--muted)}
+.pa-val{font-size:.7rem;font-weight:700}
+.pa-bw{width:56px;height:4px;background:var(--surface);border-radius:2px}
+.pa-b{height:100%;border-radius:2px;background:var(--blue)}
+
+/* ── SHARED SECTIONS ── */
+.logo-bar{background:white;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:28px 40px}
+.lb-label{text-align:center;font-size:.7rem;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:#94A3B8;margin-bottom:22px}
+.lb-logos{display:flex;align-items:center;justify-content:center;gap:44px;flex-wrap:wrap}
+.ll{font-size:.9rem;font-weight:800;color:#94A3B8;display:flex;align-items:center;gap:6px;opacity:.5;transition:opacity .2s}
+.ll:hover{opacity:.8}
+
+.section{padding:88px 32px;max-width:1140px;margin:0 auto}
+.sec-label{text-align:center;font-size:.73rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--blue);margin-bottom:14px}
+.sec-title{font-family:'Instrument Serif',serif;font-size:clamp(2rem,4vw,3.2rem);font-weight:400;text-align:center;color:var(--text);line-height:1.18;letter-spacing:-.3px;margin-bottom:16px}
+.sec-title em{font-style:italic;color:var(--blue)}
+.sec-sub{text-align:center;font-size:.97rem;color:var(--muted);max-width:520px;margin:0 auto 56px;line-height:1.65}
+
+/* ── HOW IT WORKS ── */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.step{background:white;border:1.5px solid var(--border);border-radius:14px;padding:28px 24px;position:relative;transition:all .25s}
+.step:hover{border-color:#93C5FD;box-shadow:0 6px 28px rgba(37,99,235,.08);transform:translateY(-3px)}
+.step-num{width:36px;height:36px;border-radius:10px;background:var(--blue-lt);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.82rem;color:var(--blue);margin-bottom:16px}
+.step-icon{font-size:1.5rem;margin-bottom:12px;display:block}
+.step h3{font-size:.97rem;font-weight:700;margin-bottom:9px}
+.step p{font-size:.86rem;color:var(--muted);line-height:1.6}
+.step-arr{position:absolute;right:-24px;top:50%;transform:translateY(-50%);color:#CBD5E1;font-size:1.4rem;z-index:2}
+
+/* ── CASE STUDY CARDS GRID ── */
+.cs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.cs-card{background:white;border:1.5px solid var(--border);border-radius:16px;overflow:hidden;cursor:pointer;transition:all .25s;display:flex;flex-direction:column}
+.cs-card:hover{border-color:#93C5FD;box-shadow:0 8px 32px rgba(37,99,235,.1);transform:translateY(-4px)}
+.cs-card-header{height:110px;display:flex;align-items:center;justify-content:center;font-family:'Instrument Serif',serif;font-size:1.8rem;font-weight:400;font-style:italic;color:white;letter-spacing:-.3px;padding:20px;text-align:center;position:relative;overflow:hidden}
+.cs-card-header::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,transparent 40%,rgba(0,0,0,.25));pointer-events:none}
+.cs-card-body{padding:20px 22px;flex:1;display:flex;flex-direction:column}
+.cs-tag{display:inline-flex;align-items:center;gap:5px;font-size:.68rem;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.cs-card-title{font-size:1rem;font-weight:700;color:var(--text);margin-bottom:8px;line-height:1.3}
+.cs-card-desc{font-size:.85rem;color:var(--muted);line-height:1.6;margin-bottom:18px;flex:1}
+.cs-metrics{display:flex;gap:14px;margin-bottom:18px}
+.cs-metric{text-align:center;flex:1;padding:10px 6px;background:var(--bg);border-radius:8px;border:1px solid var(--border)}
+.cs-metric-n{font-family:'Instrument Serif',serif;font-size:1.5rem;font-weight:400;color:var(--blue);line-height:1}
+.cs-metric-l{font-size:.62rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;line-height:1.3;margin-top:2px}
+.cs-read{display:flex;align-items:center;gap:6px;font-size:.82rem;font-weight:700;color:var(--blue)}
+.cs-read:hover{gap:10px}
+
+/* ── PRICING ── */
+.pricing-wrap{background:white;border-top:1px solid var(--border)}
+.price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.pc2{background:var(--bg);border:1.5px solid var(--border);border-radius:16px;padding:32px 26px;position:relative;transition:all .2s}
+.pc2:hover{border-color:#93C5FD;box-shadow:0 6px 28px rgba(37,99,235,.08)}
+.pc2.hot{background:var(--blue);border-color:var(--blue);color:white;box-shadow:0 10px 44px rgba(37,99,235,.3);transform:scale(1.03)}
+.pc2-badge{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--text);color:white;font-size:.67rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:4px 14px;border-radius:20px;white-space:nowrap}
+.pc2-tier{font-size:.78rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.pc2.hot .pc2-tier{color:rgba(255,255,255,.55)}
+.pc2-price{font-family:'Instrument Serif',serif;font-size:3rem;font-weight:400;line-height:1;margin-bottom:4px}
+.pc2-freq{font-size:.8rem;color:var(--muted);margin-bottom:22px}
+.pc2.hot .pc2-freq{color:rgba(255,255,255,.55)}
+.pc2-div{height:1px;background:var(--border);margin-bottom:22px}
+.pc2.hot .pc2-div{background:rgba(255,255,255,.2)}
+.pc2-list{list-style:none;display:flex;flex-direction:column;gap:10px;margin-bottom:28px}
+.pc2-li{display:flex;align-items:center;gap:9px;font-size:.86rem}
+.pc2.hot .pc2-li{color:rgba(255,255,255,.9)}
+.pc2-ck{color:var(--blue);font-size:.72rem;font-weight:700}
+.pc2.hot .pc2-ck{color:rgba(255,255,255,.65)}
+.btn-pc2{width:100%;padding:13px;font-size:.9rem;font-weight:700;font-family:inherit;border-radius:9px;cursor:pointer;transition:all .2s;border:1.5px solid var(--border);background:white;color:var(--text)}
+.btn-pc2:hover{border-color:var(--blue);color:var(--blue)}
+.pc2.hot .btn-pc2{background:white;color:var(--blue);border-color:white}
+
+/* ── TESTIMONIALS ── */
+.testi-bg{background:var(--bg);border-top:1px solid var(--border)}
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.tc{background:white;border:1.5px solid var(--border);border-radius:14px;padding:26px 22px;transition:all .2s}
+.tc:hover{border-color:#93C5FD;box-shadow:0 4px 20px rgba(37,99,235,.07)}
+.tc-stars{color:#F59E0B;font-size:.88rem;margin-bottom:13px;letter-spacing:1px}
+.tc-quote{font-size:.9rem;color:var(--text);line-height:1.65;margin-bottom:18px;font-style:italic}
+.tc-auth{display:flex;align-items:center;gap:10px}
+.tc-av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.76rem;font-weight:700;color:white;flex-shrink:0}
+.tc-name{font-size:.82rem;font-weight:700}
+.tc-role{font-size:.72rem;color:var(--muted)}
+
+/* ── CTA DARK ── */
+.cta-dark{background:var(--text);padding:80px 32px;text-align:center}
+.cta-dark h2{font-family:'Instrument Serif',serif;font-size:clamp(2rem,4vw,3.4rem);font-weight:400;color:white;line-height:1.15;margin-bottom:16px}
+.cta-dark h2 em{font-style:italic;color:#60A5FA}
+.cta-dark p{font-size:.97rem;color:rgba(255,255,255,.5);margin-bottom:36px;max-width:420px;margin-left:auto;margin-right:auto;line-height:1.65}
+.cta-acts{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.btn-cw{padding:14px 30px;font-size:.95rem;font-weight:700;font-family:inherit;background:white;border:none;border-radius:9px;color:var(--text);cursor:pointer;transition:all .2s}
+.btn-cw:hover{background:#F1F5F9;transform:translateY(-2px)}
+.btn-co{padding:14px 30px;font-size:.95rem;font-weight:600;font-family:inherit;background:none;border:1.5px solid rgba(255,255,255,.22);border-radius:9px;color:white;cursor:pointer;transition:all .2s}
+.btn-co:hover{border-color:rgba(255,255,255,.5)}
+
+/* ── FOOTER ── */
+footer{background:var(--text);border-top:1px solid rgba(255,255,255,.06);padding:48px 40px 32px}
+.foot-inner{max-width:1140px;margin:0 auto}
+.foot-top{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:40px;padding-bottom:36px;border-bottom:1px solid rgba(255,255,255,.07);margin-bottom:26px}
+.foot-brand p{font-size:.82rem;line-height:1.65;color:rgba(255,255,255,.38);max-width:210px;margin-top:10px}
+.foot-col h4{font-size:.8rem;font-weight:700;color:white;margin-bottom:14px}
+.foot-col ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+.foot-col a{font-size:.82rem;color:rgba(255,255,255,.38);text-decoration:none;cursor:pointer;transition:color .15s}
+.foot-col a:hover{color:rgba(255,255,255,.75)}
+.foot-btm{display:flex;justify-content:space-between;align-items:center;font-size:.78rem;flex-wrap:wrap;gap:12px}
+.foot-copy{color:rgba(255,255,255,.28)}
+.foot-links{display:flex;gap:18px}
+.foot-links a{color:rgba(255,255,255,.28);text-decoration:none;cursor:pointer;transition:color .15s}
+.foot-links a:hover{color:rgba(255,255,255,.55)}
+
+/* ══════════════════════════════════════
+   CASE STUDY PAGE
+══════════════════════════════════════ */
+.cs-page{background:var(--bg)}
+.cs-hero{padding:56px 40px 48px;max-width:1000px;margin:0 auto}
+.cs-back{display:inline-flex;align-items:center;gap:7px;font-size:.82rem;font-weight:700;color:var(--blue);cursor:pointer;margin-bottom:32px;transition:gap .15s}
+.cs-back:hover{gap:11px}
+.cs-eyebrow{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.cs-industry-tag{font-size:.7rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:4px 12px;border-radius:4px;background:var(--blue-lt);color:var(--blue)}
+.cs-h1{font-family:'Instrument Serif',serif;font-size:clamp(2.2rem,5vw,3.6rem);font-weight:400;line-height:1.1;letter-spacing:-.5px;margin-bottom:20px;max-width:820px}
+.cs-h1 em{font-style:italic;color:var(--blue)}
+.cs-tagline{font-size:1.1rem;color:var(--muted);max-width:680px;line-height:1.7;margin-bottom:36px}
+
+.cs-meta-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:56px}
+.cs-meta-cell{background:white;padding:22px 20px}
+.cs-meta-label{font-size:.65rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.cs-meta-val{font-size:.92rem;font-weight:700;color:var(--text);line-height:1.35}
+
+.cs-results-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:56px}
+.cs-result{background:white;padding:26px 22px;text-align:center}
+.cs-result-num{font-family:'Instrument Serif',serif;font-size:2.8rem;font-weight:400;color:var(--blue);line-height:1;margin-bottom:6px}
+.cs-result-lbl{font-size:.78rem;color:var(--muted);font-weight:500;line-height:1.4}
+
+.cs-content{max-width:1000px;margin:0 auto;padding:0 40px 80px;display:grid;grid-template-columns:1fr 320px;gap:52px;align-items:start}
+.cs-main{}
+.cs-sidebar{position:sticky;top:80px}
+
+/* Content blocks */
+.cs-section{margin-bottom:48px}
+.cs-section-title{font-family:'Instrument Serif',serif;font-size:1.6rem;font-weight:400;color:var(--text);margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid var(--border)}
+.cs-section-title em{font-style:italic;color:var(--blue)}
+.cs-p{font-size:.95rem;color:#374151;line-height:1.8;margin-bottom:14px}
+.cs-quote{background:var(--blue-lt);border-left:4px solid var(--blue);padding:18px 22px;border-radius:0 10px 10px 0;margin:22px 0}
+.cs-quote p{font-size:.95rem;color:var(--text);line-height:1.7;font-style:italic;margin-bottom:6px}
+.cs-quote cite{font-size:.78rem;font-weight:700;color:var(--blue);font-style:normal}
+
+/* Stack table */
+.stack-table{width:100%;border:1px solid var(--border);border-radius:10px;overflow:hidden;margin:20px 0}
+.stack-row{display:grid;grid-template-columns:1fr 2fr;border-bottom:1px solid var(--border)}
+.stack-row:last-child{border-bottom:none}
+.stack-row.header{background:var(--surface)}
+.stack-cell{padding:11px 16px;font-size:.83rem}
+.stack-row.header .stack-cell{font-size:.68rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.stack-cell:first-child{font-weight:600;color:var(--text);border-right:1px solid var(--border)}
+.stack-cell:last-child{color:var(--muted)}
+
+/* Tier list */
+.tier-card{border:1px solid var(--border);border-radius:10px;overflow:hidden;margin:16px 0}
+.tier-header{padding:11px 16px;font-size:.72rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;border-bottom:1px solid var(--border)}
+.tier-a .tier-header{background:#FEF3C7;color:#92400E;border-color:#FDE68A}
+.tier-b .tier-header{background:#DBEAFE;color:#1E40AF;border-color:#BFDBFE}
+.tier-c .tier-header{background:var(--surface);color:var(--muted)}
+.tier-body{padding:13px 16px;font-size:.84rem;color:#374151;line-height:1.6}
+
+/* Wrong things */
+.wrong-card{background:var(--rbg);border:1px solid #FECACA;border-radius:10px;padding:18px 20px;margin:14px 0}
+.wrong-title{font-size:.72rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--red);margin-bottom:8px}
+.wrong-text{font-size:.86rem;color:#7F1D1D;line-height:1.6}
+.fix-card{background:var(--gbg);border:1px solid var(--gborder);border-radius:10px;padding:18px 20px;margin:14px 0}
+.fix-title{font-size:.72rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--green);margin-bottom:8px}
+.fix-text{font-size:.86rem;color:#14532D;line-height:1.6}
+
+/* Sequence display */
+.seq-list{display:flex;flex-direction:column;gap:0}
+.seq-item{display:flex;gap:16px;position:relative}
+.seq-item:not(:last-child)::after{content:'';position:absolute;left:15px;top:32px;bottom:-8px;width:2px;background:var(--border)}
+.seq-dot{width:32px;height:32px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;border:2px solid var(--border);z-index:1;background:white}
+.seq-dot.blue{background:var(--blue);border-color:var(--blue);color:white}
+.seq-dot.green{background:var(--gbg);border-color:var(--green);color:var(--green)}
+.seq-dot.dim{background:var(--surface);color:var(--muted)}
+.seq-body{padding:5px 0 20px}
+.seq-step{font-size:.65rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--blue);margin-bottom:2px}
+.seq-title{font-size:.9rem;font-weight:700;color:var(--text);margin-bottom:4px}
+.seq-desc{font-size:.8rem;color:var(--muted);line-height:1.5}
+
+/* Sidebar widgets */
+.sidebar-widget{background:white;border:1.5px solid var(--border);border-radius:14px;padding:22px;margin-bottom:18px}
+.sw-title{font-size:.68rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+.sw-stat{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border)}
+.sw-stat:last-child{border-bottom:none}
+.sw-label{font-size:.82rem;color:var(--muted)}
+.sw-val{font-size:.9rem;font-weight:800;color:var(--text)}
+.sw-val.blue{color:var(--blue)}.sw-val.green{color:var(--green)}.sw-val.red{color:var(--red)}
+
+.cta-widget{background:var(--blue);border-radius:14px;padding:22px;text-align:center}
+.cw-title{font-family:'Instrument Serif',serif;font-size:1.1rem;font-weight:400;color:white;margin-bottom:8px}
+.cw-sub{font-size:.8rem;color:rgba(255,255,255,.6);margin-bottom:16px;line-height:1.5}
+.btn-cw2{width:100%;padding:11px;font-size:.85rem;font-weight:700;font-family:inherit;background:white;border:none;border-radius:8px;color:var(--blue);cursor:pointer;transition:all .15s}
+.btn-cw2:hover{background:rgba(255,255,255,.9)}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.fu{opacity:0;animation:fadeUp .6s ease forwards}
+.d1{animation-delay:.08s}.d2{animation-delay:.2s}.d3{animation-delay:.34s}.d4{animation-delay:.48s}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+
+/* responsive */
+@media(max-width:960px){
+  .steps,.cs-grid,.price-grid,.testi-grid{grid-template-columns:1fr}
+  .app .sb,.app .panel{display:none}.app{grid-template-columns:1fr}
+  nav .nav-links{display:none}
+  .cs-content{grid-template-columns:1fr}
+  .cs-sidebar{position:static}
+  .cs-meta-strip,.cs-results-strip{grid-template-columns:1fr 1fr}
+  .foot-top{grid-template-columns:1fr 1fr}
+  .pc2.hot{transform:none}
+  .step-arr{display:none}
+}
+@media(max-width:600px){
+  .hero h1{font-size:2.5rem}
+  .hero-acts{flex-direction:column;align-items:center}
+  .cta-acts{flex-direction:column;align-items:center}
+  .cs-meta-strip,.cs-results-strip{grid-template-columns:1fr 1fr}
+  .foot-top{grid-template-columns:1fr}
+  nav{padding:0 18px}
+  .cs-content,.cs-hero{padding-left:20px;padding-right:20px}
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════
+     SHARED NAV
+════════════════════════════════════════════ -->
+<nav>
+  <div class="nav-logo" onclick="showPage('home')">
+    <div class="nav-gem">PC</div>
+    PitchCraft
+  </div>
+  <ul class="nav-links">
+    <li><a onclick="showPage('home');scrollToId('how')">How It Works</a></li>
+    <li><a onclick="showPage('home');scrollToId('cases')">Case Studies</a></li>
+    <li><a onclick="showPage('home');scrollToId('pricing')">Pricing</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="btn-ghost">Sign In</button>
+    <button class="btn-nav" onclick="showPage('home');scrollToId('pricing')">Get Your Free Pitch</button>
+  </div>
+</nav>
+
+<!-- ════════════════════════════════════════════
+     HOME PAGE
+════════════════════════════════════════════ -->
+<div class="page active" id="page-home">
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="announce-pill fu">
+      <span class="adot"></span>
+      Your first presentation is completely free
+      <span class="alink" onclick="scrollToId('pricing')">— See Pricing</span>
+    </div>
+    <h1 class="fu d1">Sales Presentations Built<br/>to Close — <em>Not Just Impress</em></h1>
+    <p class="hero-sub fu d2">We research your prospect, write the story, and build a fully interactive presentation — personalized to their exact business. Your rep just sends a link.</p>
+    <div class="free-pill fu d3">✦ Try it free — no card, no commitment, no catch</div>
+    <div class="hero-acts fu d4">
+      <button class="btn-hero" onclick="scrollToId('pricing')">Get My First Pitch Free</button>
+      <button class="btn-hero-out" onclick="scrollToId('how')">See How It Works →</button>
+    </div>
+  </div>
+  <div class="shot-wrap">
+    <div class="shot-frame">
+      <div class="chrome">
+        <div class="chrome-dots"><div class="cdot r"></div><div class="cdot y"></div><div class="cdot g"></div></div>
+        <div class="chrome-url">🔒 app.pitchcraft.io/dashboard</div>
+      </div>
+      <div class="app">
+        <div class="sb">
+          <div class="sb-logo"><div class="sb-icon">PC</div>PitchCraft</div>
+          <div class="sb-search">🔍 Search pitches...</div>
+          <div class="sb-lbl">Workspace</div>
+          <div class="sb-item on">📊 Dashboard</div>
+          <div class="sb-item">🚀 Active Pitches</div>
+          <div class="sb-item">👤 Prospects</div>
+          <div class="sb-lbl">Insights</div>
+          <div class="sb-item">📈 Analytics</div>
+          <div class="sb-item">⚙️ Settings</div>
+        </div>
+        <div class="main">
+          <div class="main-hd"><div class="main-title">Active Presentations</div><button class="main-btn">+ New Pitch</button></div>
+          <div class="cards">
+            <div class="pcard on">
+              <div class="pc-top"><div class="pc-name">Alison &amp; Sons → Meridian Group</div><span class="badge bl">Live</span></div>
+              <div class="pc-from">d.walsh@meridiangroup.co · 15 slides · Commercial Real Estate</div>
+              <div class="pc-stats"><div class="pc-stat">Views <span>31</span></div><div class="pc-stat">Avg time <span>5m 42s</span></div><div class="pc-stat">CTA clicked <span>12</span></div></div>
+            </div>
+            <div class="pcard">
+              <div class="pc-top"><div class="pc-name">OpsBrain → Cascade Logistics</div><span class="badge bl">Live</span></div>
+              <div class="pc-from">r.osei@cascadelogistics.com · 12 slides · Operations SaaS</div>
+              <div class="pc-stats"><div class="pc-stat">Views <span>54</span></div><div class="pc-stat">Avg time <span>6m 11s</span></div><div class="pc-stat">CTA clicked <span>28</span></div></div>
+            </div>
+            <div class="pcard">
+              <div class="pc-top"><div class="pc-name">Bene Optics → The Galleria NW</div><span class="badge bd">Building</span></div>
+              <div class="pc-from">leasing@galleria-nw.com · 10 slides · Retail Expansion</div>
+              <div class="pc-stats"><div class="pc-stat">Views <span>—</span></div><div class="pc-stat">Started <span>6m ago</span></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="ph"><div class="pav">DW</div><div><div class="pn">Dana Walsh — Meridian Group</div><div class="ps">Viewing slide 6 of 15 right now</div></div></div>
+          <div class="slide-prev"><div class="sp-text">Your Portfolio<br/><em>Has Gaps.</em><br/><span style="font-size:.62rem;opacity:.55;display:block;margin-top:5px;font-family:'Geist',sans-serif">We mapped them.</span></div><div class="sp-bar"><div class="sp-fill"></div></div></div>
+          <div class="smini">
+            <div class="sm">📊 Market Audit <span class="sm-num">Slide 5</span></div>
+            <div class="sm">🔄 Scenario Builder <span class="sm-num">Slide 9</span></div>
+            <div class="sm">💰 ROI Projection <span class="sm-num">Slide 12</span></div>
+          </div>
+          <div class="pa">
+            <div class="pa-title">Live Engagement</div>
+            <div class="pa-row"><span class="pa-lbl">Slide completion</span><div class="pa-bw"><div class="pa-b" style="width:78%"></div></div><span class="pa-val" style="color:var(--green)">78%</span></div>
+            <div class="pa-row"><span class="pa-lbl">CTA clicked</span><div class="pa-bw"><div class="pa-b" style="width:44%"></div></div><span class="pa-val">44%</span></div>
+            <div class="pa-row"><span class="pa-lbl">Audit viewed</span><div class="pa-bw"><div class="pa-b" style="width:91%"></div></div><span class="pa-val" style="color:var(--green)">91%</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LOGO BAR -->
+<div class="logo-bar">
+  <div class="lb-label">Sales teams at these companies close more with PitchCraft</div>
+  <div class="lb-logos">
+    <div class="ll">◎ Alison &amp; Sons</div>
+    <div class="ll">⊕ OpsBrain</div>
+    <div class="ll">◉ Legal Machine</div>
+    <div class="ll">◈ Bulletproof Mgmt</div>
+    <div class="ll">◆ GDnD Architects</div>
+    <div class="ll"># Bene Optics</div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="section" id="how">
+  <div class="sec-label reveal">How It Works</div>
+  <h2 class="sec-title reveal">You send us a domain and an email.<br/><em>We handle everything else.</em></h2>
+  <p class="sec-sub reveal">No briefs. No back-and-forth. No waiting on design. Your custom pitch is ready before you'd have finished a first draft.</p>
+  <div class="steps">
+    <div class="step reveal" style="position:relative">
+      <div class="step-num">01</div>
+      <span class="step-icon">📨</span>
+      <h3>Tell Us Who You're Pitching</h3>
+      <p>Give us your company's website and your prospect's email address. That's the entire brief. We take it from there.</p>
+      <span class="step-arr">→</span>
+    </div>
+    <div class="step reveal" style="position:relative">
+      <div class="step-num">02</div>
+      <span class="step-icon">🔬</span>
+      <h3>We Research Both Companies</h3>
+      <p>Our team digs into both businesses — the prospect's operation, gaps, pain points, and exactly how your offer maps to their world.</p>
+      <span class="step-arr">→</span>
+    </div>
+    <div class="step reveal">
+      <div class="step-num">03</div>
+      <span class="step-icon">🔗</span>
+      <h3>You Get a Link. They Get a Story.</h3>
+      <p>A fully interactive presentation personalized by name, by industry, by their exact challenges. You paste the link and hit send.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CASE STUDIES -->
+<section style="background:white;border-top:1px solid var(--border);border-bottom:1px solid var(--border)" id="cases">
+  <div class="section">
+    <div class="sec-label reveal">Case Studies</div>
+    <h2 class="sec-title reveal">Real deals. Real numbers.<br/><em>Real companies.</em></h2>
+    <p class="sec-sub reveal">We've built pitches for brokers, founders, consultants, and operators. Here's exactly what happened.</p>
+    <div class="cs-grid">
+
+      <div class="cs-card reveal" onclick="showCase('alison')">
+        <div class="cs-card-header" style="background:linear-gradient(135deg,#1E3A5F,#2563EB)">Alison &amp; Sons</div>
+        <div class="cs-card-body">
+          <div class="cs-tag">🏢 Commercial Real Estate</div>
+          <div class="cs-card-title">How a 7-broker brokerage went from pitching developers by hand to winning exclusive listings at 3× their old rate</div>
+          <div class="cs-card-desc">Partners were writing proposals from scratch for every developer. Each took 6 hours. Most lost. PitchCraft turned a painful process into a competitive weapon.</div>
+          <div class="cs-metrics">
+            <div class="cs-metric"><div class="cs-metric-n">3×</div><div class="cs-metric-l">Listing win rate</div></div>
+            <div class="cs-metric"><div class="cs-metric-n">8h</div><div class="cs-metric-l">Saved per pitch</div></div>
+            <div class="cs-metric"><div class="cs-metric-n">$2.1M</div><div class="cs-metric-l">New pipeline</div></div>
+          </div>
+          <div class="cs-read">Read the full story →</div>
+        </div>
+      </div>
+
+      <div class="cs-card reveal" onclick="showCase('opsbrain')">
+        <div class="cs-card-header" style="background:linear-gradient(135deg,#064E3B,#059669)">OpsBrain</div>
+        <div class="cs-card-body">
+          <div class="cs-tag">⚙️ Operations SaaS</div>
+          <div class="cs-card-title">The seed-stage SaaS that replaced its entire deck library and tripled its demo-to-close rate in 6 weeks</div>
+          <div class="cs-card-desc">OpsBrain's founders were brilliant at product. Terrible at pitching it to the operations buyers who needed it. PitchCraft made their story land the first time.</div>
+          <div class="cs-metrics">
+            <div class="cs-metric"><div class="cs-metric-n">41%</div><div class="cs-metric-l">Demo-to-close</div></div>
+            <div class="cs-metric"><div class="cs-metric-n">3×</div><div class="cs-metric-l">More demos booked</div></div>
+            <div class="cs-metric"><div class="cs-metric-n">$380K</div><div class="cs-metric-l">ARR added</div></div>
+          </div>
+          <div class="cs-read">Read the full story →</div>
+        </div>
+      </div>
+
+      <div class="cs-card reveal" onclick="showCase('legalmachine')">
+        <div class="cs-card-header" style="background:linear-gradient(135deg,#3B1F6A,#7C3AED)">Legal Machine</div>
+        <div class="cs-card-body">
+          <div class="cs-tag">⚖️ Legal Tech</div>
+          <div class="cs-card-title">Closing law firms is notoriously hard. Here's how Legal Machine closed 4 enterprise firms in one quarter using a presentation most firms never saw coming</div>
+          <div class="cs-card-desc">General Counsels and managing partners are skeptical by nature. Legal Machine needed a pitch that felt like it was written by someone who understood the law, not a vendor.</div>
+          <div class="cs-metrics">
+            <div class="cs-metric"><div class="cs-metric-n">4</div><div class="cs-metric-l">Enterprise closes</div></div>
+            <div class="cs-metric"><div class="cs-metric-n">62%</div><div class="cs-metric-l">Meeting conversion</div></div>
+            <div class="cs-metric"><div class="cs-metric-n">$290K</div><div class="cs-metric-l">New ACV</div></div>
+          </div>
+          <div class="cs-read">Read the full story →</div>
+        </div>
+      </div>
+
+      <div class="cs-card reveal" onclick="showCase('bulletproof')">
+        <div class="cs-card-header" style="background:linear-gradient(135deg,#1C1917,#44403C)">Bulletproof Management</div>
+        <div class="cs-card-body">
+          <div class="cs-tag">🔐 Executive Security Consulting</div>
+          <div class="cs-card-title">A high-ticket security consultancy that used a single presentation to land a $180K engagement — from a cold prospect who had never heard of them</div>
+          <div class="cs-card-desc">Bulletproof's work speaks for itself. Their sales process didn't. We built a pitch that communicated the stakes clearly enough to justify the price tag on first contact.</div>
+          <div class="cs-metrics">
+            <div class="cs-metric"><div class="cs-metric-n">$180K</div><div class="cs-metric-l">First engagement</div></div>
+            <div class="cs-metric"><div class="cs-metric-n">1</div><div class="cs-metric-l">Pitch sent</div></div>
+            <div class="cs-metric"><div class="cs-metric-n">8 days</div><div class="cs-metric-l">Close cycle</div></div>
+          </div>
+          <div class="cs-read">Read the full story →</div>
+        </div>
+      </div>
+
+      <div class="cs-card reveal" onclick="showCase('gdnd')">
+        <div class="cs-card-header" style="background:linear-gradient(135deg,#713F12,#D97706)">GDnD Architects</div>
+        <div class="cs-card-body">
+          <div class="cs-tag">🏗️ Architecture &amp; Design</div>
+          <div class="cs-card-title">How an architecture firm raised their project win rate from 22% to 58% by ditching static proposal PDFs for interactive pitches</div>
+          <div class="cs-card-desc">GDnD was losing bids to firms with half their portfolio quality. The problem wasn't the work — it was the way they presented it. A PDF can't have a conversation. PitchCraft can.</div>
+          <div class="cs-metrics">
+            <div class="cs-metric"><div class="cs-metric-n">58%</div><div class="cs-metric-l">Bid win rate</div></div>
+            <div class="cs-metric"><div class="cs-metric-n">22→58</div><div class="cs-metric-l">From → To</div></div>
+            <div class="cs-metric"><div class="cs-metric-n">$1.6M</div><div class="cs-metric-l">Projects won</div></div>
+          </div>
+          <div class="cs-read">Read the full story →</div>
+        </div>
+      </div>
+
+      <div class="cs-card reveal" onclick="showCase('beneoptics')">
+        <div class="cs-card-header" style="background:linear-gradient(135deg,#0C4A6E,#0284C7)">Bene Optics</div>
+        <div class="cs-card-body">
+          <div class="cs-tag">👓 Premium Retail Expansion</div>
+          <div class="cs-card-title">How a premium optical chain used a personalized pitch to negotiate preferred lease terms at 3 new flagship locations — sites they hadn't even toured yet</div>
+          <div class="cs-card-desc">Bene Optics wanted to expand into high-foot-traffic malls and retail centers. But landlords pick tenants. PitchCraft helped Bene flip the dynamic and get the landlords selling to them.</div>
+          <div class="cs-metrics">
+            <div class="cs-metric"><div class="cs-metric-n">3</div><div class="cs-metric-l">Locations secured</div></div>
+            <div class="cs-metric"><div class="cs-metric-n">18%</div><div class="cs-metric-l">Rent concession avg</div></div>
+            <div class="cs-metric"><div class="cs-metric-n">7 wks</div><div class="cs-metric-l">Site-to-signed</div></div>
+          </div>
+          <div class="cs-read">Read the full story →</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<div class="pricing-wrap" id="pricing">
+  <div class="section">
+    <div class="sec-label reveal">Pricing</div>
+    <h2 class="sec-title reveal">Start free.<br/><em>Pay only when you're sold.</em></h2>
+    <p class="sec-sub reveal">Your first presentation costs nothing. See the quality, send it to a real prospect, decide if it's worth it. Most people come back the same day.</p>
+    <div class="price-grid">
+      <div class="pc2 reveal">
+        <div class="pc2-tier">First Pitch</div>
+        <div class="pc2-price">$0</div>
+        <div class="pc2-freq">One presentation, on us</div>
+        <div class="pc2-div"></div>
+        <ul class="pc2-list">
+          <li class="pc2-li"><span class="pc2-ck">✓</span> 1 fully custom presentation</li>
+          <li class="pc2-li"><span class="pc2-ck">✓</span> Up to 15 interactive slides</li>
+          <li class="pc2-li"><span class="pc2-ck">✓</span> Prospect research included</li>
+          <li class="pc2-li"><span class="pc2-ck">✓</span> Live shareable link</li>
+          <li class="pc2-li"><span class="pc2-ck">✓</span> Engagement analytics</li>
+          <li class="pc2-li"><span class="pc2-ck">✓</span> No credit card required</li>
+        </ul>
+        <button class="btn-pc2">Get My Free Presentation</button>
+      </div>
+      <div class="pc2 hot reveal">
+        <div class="pc2-badge">Most Popular</div>
+        <div class="pc2-tier">Pay Per Pitch</div>
+        <div class="pc2-price">$50</div>
+        <div class="pc2-freq">per presentation</div>
+        <div class="pc2-div"></div>
+        <ul class="pc2-list">
+          <li class="pc2-li"><span class="pc2-ck">✓</span> 1 fully custom presentation</li>
+          <li class="pc2-li"><span class="pc2-ck">✓</span> Deep prospect research + audit</li>
+          <li class="pc2-li"><span class="pc2-ck">✓</span> Objection handling built in</li>
+          <li class="pc2-li"><span class="pc2-ck">✓</span> Full engagement analytics</li>
+          <li class="pc2-li"><span class="pc2-ck">✓</span> Branching questions + paths</li>
+          <li class="pc2-li"><span class="pc2-ck">✓</span> Delivered same day</li>
+        </ul>
+        <button class="btn-pc2">Order a Presentation — $50</button>
+      </div>
+      <div class="pc2 reveal">
+        <div class="pc2-tier">Monthly Team Plan</div>
+        <div class="pc2-price">$999</div>
+        <div class="pc2-freq">per month · 30 presentations</div>
+        <div class="pc2-div"></div>
+        <ul class="pc2-list">
+          <li class="pc2-li"><span class="pc2-ck">✓</span> 30 presentations/month</li>
+          <li class="pc2-li"><span class="pc2-ck">✓</span> $33 per pitch — save 34%</li>
+          <li class="pc2-li"><span class="pc2-ck">✓</span> Everything in Pay Per Pitch</li>
+          <li class="pc2-li"><span class="pc2-ck">✓</span> Team analytics dashboard</li>
+          <li class="pc2-li"><span class="pc2-ck">✓</span> Priority turnaround</li>
+          <li class="pc2-li"><span class="pc2-ck">✓</span> Dedicated account manager</li>
+        </ul>
+        <button class="btn-pc2">Start Team Plan</button>
+      </div>
+    </div>
+    <div class="reveal" style="margin-top:20px;background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:28px 32px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px">
+      <div>
+        <div style="font-size:.7rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Enterprise / Custom</div>
+        <div style="font-family:'Instrument Serif',serif;font-size:1.5rem;margin-bottom:6px">Need something bigger?</div>
+        <p style="font-size:.88rem;color:var(--muted);max-width:480px;line-height:1.55">White-glove campaigns, branded frameworks, volume pricing, dedicated writers — whatever the brief demands. We'll scope it.</p>
+      </div>
+      <button class="btn-hero" style="flex-shrink:0">Talk to Us About Custom →</button>
+    </div>
+  </div>
+</div>
+
+<!-- CTA -->
+<div class="cta-dark">
+  <h2>Stop sending decks.<br/>Start sending <em>experiences.</em></h2>
+  <p>Your next prospect deserves more than a PDF. Give them a presentation that knows their business, names their problem, and tells them exactly how to fix it.</p>
+  <div class="cta-acts">
+    <button class="btn-cw">Build My First Pitch Free</button>
+    <button class="btn-co" onclick="scrollToId('pricing')">See Pricing →</button>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer><div class="foot-inner">
+  <div class="foot-top">
+    <div class="foot-brand">
+      <div class="nav-logo" onclick="showPage('home')" style="color:white;margin-bottom:4px"><div class="nav-gem">PC</div>PitchCraft</div>
+      <p>Custom interactive sales presentations built for one prospect at a time. Research, story, design — all done for you.</p>
+    </div>
+    <div class="foot-col"><h4>Service</h4><ul><li><a onclick="scrollToId('how')">How It Works</a></li><li><a onclick="scrollToId('cases')">Case Studies</a></li><li><a onclick="scrollToId('pricing')">Pricing</a></li><li><a>See an Example</a></li></ul></div>
+    <div class="foot-col"><h4>Company</h4><ul><li><a>About</a></li><li><a>Blog</a></li><li><a>Contact</a></li><li><a>Careers</a></li></ul></div>
+    <div class="foot-col"><h4>Legal</h4><ul><li><a>Privacy Policy</a></li><li><a>Terms of Service</a></li><li><a>Refund Policy</a></li></ul></div>
+  </div>
+  <div class="foot-btm">
+    <span class="foot-copy">© 2026 PitchCraft. All rights reserved.</span>
+    <div class="foot-links"><a>Twitter</a><a>LinkedIn</a><a>Email Us</a></div>
+  </div>
+</div></footer>
+</div><!-- /page-home -->
+
+
+<!-- ════════════════════════════════════════════
+     CASE STUDY PAGES
+════════════════════════════════════════════ -->
+
+<!-- ── ALISON & SONS ── -->
+<div class="page" id="page-alison">
+<div class="cs-hero">
+  <div class="cs-back" onclick="showPage('home')">← Back to all case studies</div>
+  <div class="cs-eyebrow">
+    <span class="cs-industry-tag">🏢 Commercial Real Estate Brokerage</span>
+  </div>
+  <h1 class="cs-h1">Alison &amp; Sons went from pitching developers<br/><em>by hand to winning 3× more listings</em></h1>
+  <p class="cs-tagline">A 7-broker commercial brokerage was spending 6 hours writing each developer proposal — and losing most of them. PitchCraft replaced the process entirely. Here's exactly what changed.</p>
+  <div class="cs-meta-strip">
+    <div class="cs-meta-cell"><div class="cs-meta-label">Company</div><div class="cs-meta-val">Alison &amp; Sons Brokerage</div></div>
+    <div class="cs-meta-cell"><div class="cs-meta-label">Industry</div><div class="cs-meta-val">Commercial Real Estate</div></div>
+    <div class="cs-meta-cell"><div class="cs-meta-label">Team Size</div><div class="cs-meta-val">7 brokers, 2 support</div></div>
+    <div class="cs-meta-cell"><div class="cs-meta-label">Engagement Duration</div><div class="cs-meta-val">8 weeks</div></div>
+  </div>
+</div>
+<div class="cs-results-strip" style="max-width:1000px;margin:0 auto 0;padding:0 40px"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:48px">
+  <div class="cs-result"><div class="cs-result-num">3×</div><div class="cs-result-lbl">Higher listing win rate vs. prior 12 months</div></div>
+  <div class="cs-result"><div class="cs-result-num">8h</div><div class="cs-result-lbl">Saved per proposal per broker</div></div>
+  <div class="cs-result"><div class="cs-result-num">$2.1M</div><div class="cs-result-lbl">New pipeline value added in 8 weeks</div></div>
+  <div class="cs-result"><div class="cs-result-num">5/7</div><div class="cs-result-lbl">Brokers actively using PitchCraft by week 4</div></div>
+</div></div>
+<div class="cs-content">
+<div class="cs-main">
+  <div class="cs-section">
+    <h2 class="cs-section-title">The Problem</h2>
+    <p class="cs-p">Alison &amp; Sons had been operating in the commercial real estate market for eleven years. Managing partner Claire Alison had built a solid reputation among mid-market developers, and her team had closed on a range of office, mixed-use, and light industrial deals across the metro area. The brokerage had real credibility — but it wasn't coming through in their pitches.</p>
+    <p class="cs-p">Every new developer pitch started the same way: a partner would open a blank Word document, start typing, pull in some comparables, paste in some photos, export to PDF, and send it off. The process took anywhere from 4 to 8 hours depending on how much research was required. The output looked serviceable at best — and it was getting harder to win against firms that had full marketing departments dedicated to glossy listing packages.</p>
+    <div class="cs-quote"><p>"We were losing pitches to firms that I genuinely think had worse local knowledge than us. The difference was they had someone who knew how to make things look good and feel personalized. We had seven brokers, and none of us had time to be that person."</p><cite>— Claire Alison, Managing Partner</cite></div>
+    <p class="cs-p">The math was brutal: a broker spending 6 hours on a pitch that converted at 22% was effectively working 27 hours per listing won. On top of that, no two pitches looked the same, there was no consistency in messaging, and none of them included the kind of data-driven analysis that serious developers expected when making exclusive listing decisions.</p>
+  </div>
+  <div class="cs-section">
+    <h2 class="cs-section-title">What We <em>Actually Built</em></h2>
+    <p class="cs-p">We started with a research session with Claire and one of her senior brokers to understand the decision-making process of their target developer. Who signs off on exclusive listings? What do they look at? What kills a pitch? The answers shaped everything.</p>
+    <p class="cs-p">Their key prospect type: a mid-size developer (3–20 active projects), typically the principal or development director, who was evaluating 3–4 brokerage pitches simultaneously. Their decision came down to three things: market data quality, broker track record in the specific submarket, and confidence that the team would actually hustle the listing.</p>
+    <p class="cs-p">We built a 14-slide interactive presentation template that the team could personalize with two inputs: the property address and the developer's name. Everything else — the submarket analysis, comparable transactions, competitive listing landscape, and broker bio — pulled from a structured brief that each broker completed once and kept updated.</p>
+    <div class="stack-table">
+      <div class="stack-row header"><div class="stack-cell">Component</div><div class="stack-cell">What It Did</div></div>
+      <div class="stack-row"><div class="stack-cell">Slide 1–3: Market Context</div><div class="stack-cell">Submarket vacancy rate, absorption trends, recent comparable transactions — framed around the specific property type and location</div></div>
+      <div class="stack-row"><div class="stack-cell">Slide 4–5: Property Audit</div><div class="stack-cell">Animated competitive analysis showing how the subject property stacked against current active listings — visualized as a gap opportunity</div></div>
+      <div class="stack-row"><div class="stack-cell">Slide 6–8: The Strategy</div><div class="stack-cell">Interactive path: developer selects their priority (timeline, price, tenant quality) and the pitch adapts its recommended marketing strategy accordingly</div></div>
+      <div class="stack-row"><div class="stack-cell">Slide 9–11: Track Record</div><div class="stack-cell">Broker's closed transactions in the submarket, days-on-market data, and a live testimonial from a comparable assignment</div></div>
+      <div class="stack-row"><div class="stack-cell">Slide 12–14: The Ask</div><div class="stack-cell">Three engagement structures (exclusive, co-exclusive, open) with fee breakdowns and expected outcomes — developer picks what resonates</div></div>
+    </div>
+    <p class="cs-p">The critical innovation was the interactive strategy path in slides 6–8. Most developer pitches present a single strategy and hope it matches what the client wants. Ours had the developer tell us their priority, and the presentation reorganized its recommendations around their answer. It felt like the pitch was listening to them — because it was.</p>
+  </div>
+  <div class="cs-section">
+    <h2 class="cs-section-title">Results</h2>
+    <p class="cs-p">In the 8 weeks following deployment, Alison &amp; Sons sent 23 PitchCraft presentations across the 7-broker team. Of those, 14 led to follow-up conversations and 8 converted to signed listing agreements — a win rate of 34.7%, up from a historical average of approximately 22%.</p>
+    <p class="cs-p">The time savings were the metric that surprised the team most. The average broker preparation time dropped from 6+ hours per pitch to under 40 minutes. That time went back into prospecting, servicing active listings, and client relationships.</p>
+    <div class="cs-quote"><p>"The first time I sent one and a developer called me to say 'I liked how your pitch let me tell you what mattered to me' — I knew we'd found something real. That's never happened with a PDF."</p><cite>— Tom Reeves, Senior Broker</cite></div>
+    <p class="cs-p">Five of the seven brokers adopted the system by week 4. The two holdouts were both close to retirement and less involved in new business development. By the end of the 8-week engagement, the firm had $2.1M in new listing pipeline — deals that were either actively marketing or under exclusive agreement — attributable to pitches sent through PitchCraft.</p>
+  </div>
+  <div class="cs-section">
+    <h2 class="cs-section-title">What Went <em>Wrong</em></h2>
+    <div class="wrong-card"><div class="wrong-title">The Problem</div><div class="wrong-text">The first version of the presentation used market data that brokers had to manually update each time — vacancy rates, absorption figures, recent comps. Three of the first five pitches went out with stale data because brokers assumed it was current. One developer flagged it in the feedback call.</div></div>
+    <div class="fix-card"><div class="fix-title">The Fix</div><div class="fix-text">We rebuilt the data layer so that any figure that could go stale was flagged with a "verified on [date]" marker. We also created a 5-minute pre-send checklist that brokers ran through before every pitch. The checklist became the team's standard practice — it caught three more data discrepancies before they went out.</div></div>
+    <div class="wrong-card"><div class="wrong-title">The Problem</div><div class="wrong-text">The interactive strategy path worked beautifully on desktop. On mobile, two of the three option buttons were cut off by the screen edge on iOS Safari. Three developers reported they couldn't see all the options.</div></div>
+    <div class="fix-card"><div class="fix-title">The Fix</div><div class="fix-text">We added a mobile viewport check on slide load and reorganized the option layout to stack vertically on screens below 480px. We also added a persistent "View on desktop for best experience" note that appeared only on phones — giving mobile users an easy out without blocking the experience.</div></div>
+  </div>
+</div>
+<div class="cs-sidebar">
+  <div class="sidebar-widget">
+    <div class="sw-title">Key Metrics</div>
+    <div class="sw-stat"><span class="sw-label">Historical win rate</span><span class="sw-val red">22%</span></div>
+    <div class="sw-stat"><span class="sw-label">Win rate with PitchCraft</span><span class="sw-val green">34.7%</span></div>
+    <div class="sw-stat"><span class="sw-label">Hours per pitch (before)</span><span class="sw-val red">6+ hrs</span></div>
+    <div class="sw-stat"><span class="sw-label">Hours per pitch (after)</span><span class="sw-val green">40 min</span></div>
+    <div class="sw-stat"><span class="sw-label">Pitches sent in 8 weeks</span><span class="sw-val blue">23</span></div>
+    <div class="sw-stat"><span class="sw-label">Listings won</span><span class="sw-val blue">8</span></div>
+    <div class="sw-stat"><span class="sw-label">New pipeline value</span><span class="sw-val blue">$2.1M</span></div>
+  </div>
+  <div class="cta-widget">
+    <div class="cw-title">Want results like this?</div>
+    <div class="cw-sub">Your first presentation is free. We research the prospect, build the story, and hand you a link.</div>
+    <button class="btn-cw2">Get My Free Pitch</button>
+  </div>
+</div>
+</div>
+<div class="cta-dark"><h2>Ready to close more?<br/><em>Start with one free pitch.</em></h2><p>No card. No commitment. We build it, you send it, you see what happens.</p><div class="cta-acts"><button class="btn-cw" onclick="showPage('home');scrollToId('pricing')">Get My Free Presentation</button><button class="btn-co" onclick="showPage('home')">← See All Case Studies</button></div></div>
+<footer><div class="foot-inner"><div class="foot-btm"><span class="foot-copy">© 2026 PitchCraft. All rights reserved.</span><div class="foot-links"><span class="alink" onclick="showPage('home')">← Back to Home</span></div></div></div></footer>
+</div><!-- /page-alison -->
+
+
+<!-- ── OPSBRAIN ── -->
+<div class="page" id="page-opsbrain">
+<div class="cs-hero">
+  <div class="cs-back" onclick="showPage('home')">← Back to all case studies</div>
+  <div class="cs-eyebrow"><span class="cs-industry-tag">⚙️ Operations SaaS — Seed Stage</span></div>
+  <h1 class="cs-h1">OpsBrain tripled its demo-to-close rate<br/><em>in 6 weeks without hiring a single salesperson</em></h1>
+  <p class="cs-tagline">Two founders with a great product and a broken sales process. Here's how replacing their deck with a PitchCraft presentation changed every conversion metric they had.</p>
+  <div class="cs-meta-strip">
+    <div class="cs-meta-cell"><div class="cs-meta-label">Company</div><div class="cs-meta-val">OpsBrain</div></div>
+    <div class="cs-meta-cell"><div class="cs-meta-label">Industry</div><div class="cs-meta-val">Operations Management SaaS</div></div>
+    <div class="cs-meta-cell"><div class="cs-meta-label">Stage</div><div class="cs-meta-val">Seed, $1.1M raised</div></div>
+    <div class="cs-meta-cell"><div class="cs-meta-label">Team</div><div class="cs-meta-val">2 founders + 3 engineers</div></div>
+  </div>
+</div>
+<div class="cs-results-strip" style="max-width:1000px;margin:0 auto 0;padding:0 40px"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:48px">
+  <div class="cs-result"><div class="cs-result-num">12→41%</div><div class="cs-result-lbl">Demo-to-close rate improvement</div></div>
+  <div class="cs-result"><div class="cs-result-num">3×</div><div class="cs-result-lbl">More qualified demos booked monthly</div></div>
+  <div class="cs-result"><div class="cs-result-num">$380K</div><div class="cs-result-lbl">ARR added in 6 weeks</div></div>
+  <div class="cs-result"><div class="cs-result-num">6 min</div><div class="cs-result-lbl">Average time prospect spends in pitch</div></div>
+</div></div>
+<div class="cs-content">
+<div class="cs-main">
+  <div class="cs-section">
+    <h2 class="cs-section-title">The Problem</h2>
+    <p class="cs-p">Marcus Osei and his co-founder Priya Nair had built something genuinely useful. OpsBrain automated the operations reporting that was eating two to three hours of every operations manager's week — pulling data from Slack, Jira, Notion, and linear, assembling a weekly ops brief, and flagging blockers before they became fires. Early users loved it. Pilot feedback was consistently strong.</p>
+    <p class="cs-p">But their sales process looked like it was designed by engineers, because it was. They had a 22-slide deck built in Notion that explained every feature in detail. It was accurate, thorough, and completely failed to answer the question every COO and VP Ops was actually asking: "What problem does this solve for me specifically?"</p>
+    <div class="cs-quote"><p>"We'd do the demo. They'd say 'this is really interesting.' We'd send the deck. Then silence. We were losing deals not because of the product, but because we couldn't make the case in writing. The deck was us talking about OpsBrain. It wasn't about them."</p><cite>— Marcus Osei, Co-founder &amp; CEO</cite></div>
+    <p class="cs-p">Their target ICP — VP of Operations or COO at a 50–200 person tech company — was exactly the kind of prospect who would never read a 22-slide generic deck. They were busy, cynical about SaaS pitches, and needed to see themselves in the story before they'd engage. The deck wasn't doing that.</p>
+  </div>
+  <div class="cs-section">
+    <h2 class="cs-section-title">What We <em>Actually Built</em></h2>
+    <p class="cs-p">We spent a day with Marcus mapping the real buying journey. What triggered a VP Ops to even consider a tool like OpsBrain? What was the moment the problem felt painful enough to do something about? What objections came up consistently, and what made them go away?</p>
+    <p class="cs-p">Three pain triggers emerged reliably: (1) the ops manager had just been burned by a missed blocker in a board prep, (2) the team had scaled past 50 people and the ad-hoc Notion setup was breaking, or (3) a new ops hire was trying to get up to speed and the lack of documentation was costing them weeks.</p>
+    <p class="cs-p">We built a 12-slide interactive presentation structured around those triggers. Slide 3 asked the prospect to identify their situation — and the rest of the deck reorganized around their answer. An ops manager whose pain was onboarding got a completely different middle section than one whose pain was board prep. Same product, same value — different story.</p>
+    <div class="stack-table">
+      <div class="stack-row header"><div class="stack-cell">Slide Group</div><div class="stack-cell">Purpose</div></div>
+      <div class="stack-row"><div class="stack-cell">Slides 1–2: The Mirror</div><div class="stack-cell">Description of the prospect's actual current state — unnamed but recognizable. "You're probably managing your ops reporting in a combination of Slack threads, Notion docs, and one spreadsheet nobody trusts."</div></div>
+      <div class="stack-row"><div class="stack-cell">Slide 3: The Fork</div><div class="stack-cell">Three buttons: "Missed a blocker before it blew up" / "Team scaled past your process" / "New ops hire takes too long to ramp." Prospect picks; presentation adapts.</div></div>
+      <div class="stack-row"><div class="stack-cell">Slides 4–7: The Diagnosis</div><div class="stack-cell">A live ops health audit built around the prospect's company (pulled from public data: team size, tool stack, recent hiring). Animated scoring across 4 dimensions.</div></div>
+      <div class="stack-row"><div class="stack-cell">Slides 8–10: The Demo</div><div class="stack-cell">Screen recording walkthrough specific to the pain path they selected. Not a full product tour — just the 3-minute "this is the moment it clicks" sequence.</div></div>
+      <div class="stack-row"><div class="stack-cell">Slides 11–12: The Close</div><div class="stack-cell">Three next-step options: 30-min live demo, 14-day pilot with their real data, or integration audit call. Prospect picks the engagement level they're ready for.</div></div>
+    </div>
+  </div>
+  <div class="cs-section">
+    <h2 class="cs-section-title">Results</h2>
+    <p class="cs-p">Within the first two weeks, OpsBrain had sent 14 pitches. Seven prospects booked a follow-up call — a 50% conversion from link-open to meeting, compared to their historical rate of roughly 18%. By week 6, they had closed 9 new accounts from 22 pitches sent, for an ARR contribution of $380,000.</p>
+    <p class="cs-p">The metric that surprised Marcus most was the average time in presentation: 6 minutes and 11 seconds. Their old deck had an average open-to-close time of under 90 seconds — meaning most people opened it, skimmed it, and closed it. The interactive version held attention for four times longer.</p>
+    <div class="cs-quote"><p>"We closed a $42K ARR deal with a VP Ops at a 180-person fintech company. She had rejected two prior outreach attempts. After the PitchCraft link, she booked a call the same afternoon. She said the ops audit in slide 4 'described our company more accurately than our own internal reviews do.' That was the moment I understood what personalization actually means in a sales context."</p><cite>— Priya Nair, Co-founder &amp; COO</cite></div>
+  </div>
+  <div class="cs-section">
+    <h2 class="cs-section-title">What Went <em>Wrong</em></h2>
+    <div class="wrong-card"><div class="wrong-title">Problem: The branching paths weren't distinct enough</div><div class="wrong-text">The first version of the three pain paths was too similar in the middle — slides 4–7 were essentially the same regardless of which path the prospect selected, just with different opening text. Three prospects noticed and commented that the "personalization felt like a wrapper." They weren't wrong.</div></div>
+    <div class="fix-card"><div class="fix-title">Fix: We rebuilt each path as a genuinely different story</div><div class="fix-text">The "missed blocker" path led with a post-mortem framing — here's what happens when this breaks. The "team scaling" path led with a capacity framing — here's what your ops process looks like at 2×. The "new hire ramp" path led with a time-cost framing — here's what each extra week costs you. Same product, three real stories.</div></div>
+    <div class="wrong-card"><div class="wrong-title">Problem: The demo embed was too long</div><div class="wrong-text">The original demo clip in slides 8–10 was 7 minutes of screen recording. Analytics showed that 80% of viewers dropped off before it finished. The drop happened consistently at the 2-minute mark.</div></div>
+    <div class="fix-card"><div class="fix-title">Fix: Cut to 90 seconds, save the rest for the call</div><div class="fix-text">We cut each demo path to a 90-second clip showing only the single most impressive moment for that use case. The goal of the demo in the deck is not to complete the sale — it's to make the prospect want to see the full version. After the cut, completion rate on the demo slide went to 91%.</div></div>
+  </div>
+</div>
+<div class="cs-sidebar">
+  <div class="sidebar-widget">
+    <div class="sw-title">Before vs. After</div>
+    <div class="sw-stat"><span class="sw-label">Demo-to-close (before)</span><span class="sw-val red">12%</span></div>
+    <div class="sw-stat"><span class="sw-label">Demo-to-close (after)</span><span class="sw-val green">41%</span></div>
+    <div class="sw-stat"><span class="sw-label">Avg time in deck (before)</span><span class="sw-val red">90 sec</span></div>
+    <div class="sw-stat"><span class="sw-label">Avg time in pitch (after)</span><span class="sw-val green">6m 11s</span></div>
+    <div class="sw-stat"><span class="sw-label">Pitches sent</span><span class="sw-val blue">22</span></div>
+    <div class="sw-stat"><span class="sw-label">Deals closed</span><span class="sw-val blue">9</span></div>
+    <div class="sw-stat"><span class="sw-label">ARR added</span><span class="sw-val blue">$380K</span></div>
+  </div>
+  <div class="cta-widget"><div class="cw-title">Build your first pitch</div><div class="cw-sub">Free. No card. Delivered same day. Just like OpsBrain's.</div><button class="btn-cw2">Get My Free Pitch</button></div>
+</div>
+</div>
+<div class="cta-dark"><h2>Ready to close more?<br/><em>Start with one free pitch.</em></h2><p>No card. No commitment. We build it, you send it, you see what happens.</p><div class="cta-acts"><button class="btn-cw" onclick="showPage('home');scrollToId('pricing')">Get My Free Presentation</button><button class="btn-co" onclick="showPage('home')">← See All Case Studies</button></div></div>
+<footer><div class="foot-inner"><div class="foot-btm"><span class="foot-copy">© 2026 PitchCraft. All rights reserved.</span><div class="foot-links"><span class="alink" onclick="showPage('home')">← Back to Home</span></div></div></div></footer>
+</div><!-- /page-opsbrain -->
+
+
+<!-- ── LEGAL MACHINE ── -->
+<div class="page" id="page-legalmachine">
+<div class="cs-hero">
+  <div class="cs-back" onclick="showPage('home')">← Back to all case studies</div>
+  <div class="cs-eyebrow"><span class="cs-industry-tag">⚖️ Legal Technology</span></div>
+  <h1 class="cs-h1">Legal Machine closed 4 enterprise law firms<br/><em>that had ignored them for over a year</em></h1>
+  <p class="cs-tagline">Selling to lawyers is different. They're trained to find flaws in every argument. Legal Machine's old pitch gave them too many flaws to find. Here's what replaced it.</p>
+  <div class="cs-meta-strip">
+    <div class="cs-meta-cell"><div class="cs-meta-label">Company</div><div class="cs-meta-val">Legal Machine</div></div>
+    <div class="cs-meta-cell"><div class="cs-meta-label">Product</div><div class="cs-meta-val">Contract automation &amp; review software</div></div>
+    <div class="cs-meta-cell"><div class="cs-meta-label">Target Buyer</div><div class="cs-meta-val">Managing partners, GCs (50–250 attorney firms)</div></div>
+    <div class="cs-meta-cell"><div class="cs-meta-label">Avg Contract Value</div><div class="cs-meta-val">$72,500 ACV</div></div>
+  </div>
+</div>
+<div class="cs-results-strip" style="max-width:1000px;margin:0 auto 0;padding:0 40px"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:48px">
+  <div class="cs-result"><div class="cs-result-num">4</div><div class="cs-result-lbl">Enterprise law firm closes in one quarter</div></div>
+  <div class="cs-result"><div class="cs-result-num">62%</div><div class="cs-result-lbl">Meeting-to-proposal conversion</div></div>
+  <div class="cs-result"><div class="cs-result-num">$290K</div><div class="cs-result-lbl">New ACV from 4 closes</div></div>
+  <div class="cs-result"><div class="cs-result-num">11 days</div><div class="cs-result-lbl">Average deal cycle for closed accounts</div></div>
+</div></div>
+<div class="cs-content">
+<div class="cs-main">
+  <div class="cs-section">
+    <h2 class="cs-section-title">The Problem</h2>
+    <p class="cs-p">Legal Machine had been trying to crack mid-size law firms for fourteen months. The product was strong — their contract review engine had cut review time by 74% in pilot testing, and their NDA automation had eliminated a category of work that junior associates at their pilot firm described as "soul-crushing." But getting a managing partner to sit through a sales conversation was nearly impossible.</p>
+    <p class="cs-p">Their previous approach had all the right ingredients on paper. Cold outreach. Warm referrals from existing customers. A product demo that showcased the speed. A ROI calculator. None of it was working consistently. The deals that did close came through personal introductions — and those were rare.</p>
+    <div class="cs-quote"><p>"Our conversion from demo to proposal was around 28%. Most meetings ended with 'send me something and I'll pass it to our IT committee.' That's where deals went to die. We needed something they'd actually read and act on — not forward to a committee."</p><cite>— Danielle Cho, Head of Sales, Legal Machine</cite></div>
+    <p class="cs-p">The core issue was trust. Lawyers are professional skeptics. A polished pitch deck from a tech vendor reads as exactly that — a vendor trying to sell them something. The pitch needed to feel like it understood their practice area, their specific risk posture, and the professional liability implications of automating any part of their contract work. A generic deck couldn't do that.</p>
+  </div>
+  <div class="cs-section">
+    <h2 class="cs-section-title">What We <em>Actually Built</em></h2>
+    <p class="cs-p">We built a 13-slide interactive presentation structured around three things that mattered most to the managing partner audience: risk, time, and competitive positioning. Every word in the pitch was written to sound like it came from someone who understood law practice — not someone selling software to lawyers.</p>
+    <p class="cs-p">The opening slide didn't lead with the product. It led with the data: the average associate at a 100-attorney firm spends 11.4 hours per week on contract review and first-draft work that falls below their billing rate threshold. That's 592 billable hours per year per 100 attorneys that are either written off or passed to lower-cost staff — not because the work is simple, but because the process is inefficient. That number hit every managing partner in a different way. The cost was real and they'd never quantified it.</p>
+    <div class="tier-card tier-a">
+      <div class="tier-header">A-Tier Prospect (Priority Outreach)</div>
+      <div class="tier-body">Managing partner at a 50–200 attorney firm in transactional practice (M&amp;A, corporate, real estate). Firm is growing. Recently posted a lateral hire for a contracts associate. No confirmed contract automation in their tech stack. Score: 80+.</div>
+    </div>
+    <div class="tier-card tier-b">
+      <div class="tier-header">B-Tier Prospect (Standard Sequence)</div>
+      <div class="tier-body">General Counsel at a corporate legal department. Known to have DocuSign but no review automation. Company between 200–1,000 employees. Score: 55–79.</div>
+    </div>
+    <div class="stack-table">
+      <div class="stack-row header"><div class="stack-cell">Pitch Section</div><div class="stack-cell">Content &amp; Strategy</div></div>
+      <div class="stack-row"><div class="stack-cell">The Cost of the Status Quo</div><div class="stack-cell">Real data on billable hour leakage from contract review. Numbers personalized to their firm size using publicly available headcount data.</div></div>
+      <div class="stack-row"><div class="stack-cell">Practice Risk Audit</div><div class="stack-cell">Animated risk assessment across five dimensions: contract review speed, error rate on standard clauses, associate utilization, client turnaround commitments, malpractice exposure. Scored with letter grades.</div></div>
+      <div class="stack-row"><div class="stack-cell">The Objection Path</div><div class="stack-cell">Prospect selects their primary concern: data security, bar compliance, integration with existing systems, or associate displacement. Each path addresses that concern specifically with evidence, not talking points.</div></div>
+      <div class="stack-row"><div class="stack-cell">Implementation Reality</div><div class="stack-cell">A week-by-week onboarding timeline showing exactly who does what — and how little is required from the firm. Counters the "our IT will never approve this" objection before it's raised.</div></div>
+      <div class="stack-row"><div class="stack-cell">The Ask</div><div class="stack-cell">Three options: paid pilot on one practice group, full demo with technical team, or introductory call with the implementation lead. No "book a call" button — too low-commitment for this audience.</div></div>
+    </div>
+  </div>
+  <div class="cs-section">
+    <h2 class="cs-section-title">Results</h2>
+    <p class="cs-p">In the 10 weeks after deployment, Legal Machine sent 21 targeted presentations. 13 led to follow-up conversations (62%), 7 converted to formal proposals, and 4 closed — generating $290,000 in new ACV at an average deal size of $72,500.</p>
+    <p class="cs-p">Three of the four closed accounts were firms that had previously ghosted Legal Machine after an initial outreach. One had been in the CRM as "cold" for 14 months before receiving a PitchCraft link. The managing partner responded within two days of opening it.</p>
+    <div class="cs-quote"><p>"One of the closed deals came from a firm where the managing partner had told us 'we're not looking at new tech this year' six months ago. He replied to the pitch with: 'I want to see the implementation timeline in slide 9 for real.' That's a buying signal. That slide did what six months of follow-up couldn't."</p><cite>— Danielle Cho, Head of Sales</cite></div>
+  </div>
+  <div class="cs-section">
+    <h2 class="cs-section-title">What Went <em>Wrong</em></h2>
+    <div class="wrong-card"><div class="wrong-title">Problem: The risk audit scoring felt arbitrary</div><div class="wrong-text">The first version of the practice risk audit used internal benchmarks that Legal Machine hadn't publicly sourced. One managing partner challenged the methodology directly on a call: "Where does the 'C' grade come from? What's your basis?" We couldn't answer credibly.</div></div>
+    <div class="fix-card"><div class="fix-title">Fix: Every data point was sourced and cited</div><div class="fix-text">We rewrote every benchmark in the risk audit to reference a published source — ABA technology surveys, Thomson Reuters legal industry reports, and Clio's annual legal trends report. The scoring rubric was rebuilt around those sources. The pitch became defensible in a way that worked specifically for a lawyer audience.</div></div>
+    <div class="wrong-card"><div class="wrong-title">Problem: The "associate displacement" objection path was too defensive</div><div class="wrong-text">The first draft of the associate displacement concern path spent too much time arguing that Legal Machine wouldn't replace associates. It read as nervous. Lawyers noticed. Two prospects mentioned the framing felt like the company "doth protest too much."</div></div>
+    <div class="fix-card"><div class="fix-title">Fix: Lead with the reframe, not the defense</div><div class="fix-text">We rewrote the path to lead with the real argument: the best associates don't want to do this work anyway. First-year associates at AM100 firms who spend 30% of their time on contract review are the fastest to leave. Legal Machine moves that work to a machine and puts the associate back on work that builds their practice. That framing tested significantly better.</div></div>
+  </div>
+</div>
+<div class="cs-sidebar">
+  <div class="sidebar-widget">
+    <div class="sw-title">Deal Metrics</div>
+    <div class="sw-stat"><span class="sw-label">Pitches sent</span><span class="sw-val blue">21</span></div>
+    <div class="sw-stat"><span class="sw-label">Meetings booked</span><span class="sw-val blue">13 (62%)</span></div>
+    <div class="sw-stat"><span class="sw-label">Proposals sent</span><span class="sw-val blue">7</span></div>
+    <div class="sw-stat"><span class="sw-label">Deals closed</span><span class="sw-val green">4</span></div>
+    <div class="sw-stat"><span class="sw-label">Avg deal size</span><span class="sw-val blue">$72,500</span></div>
+    <div class="sw-stat"><span class="sw-label">Total new ACV</span><span class="sw-val green">$290K</span></div>
+    <div class="sw-stat"><span class="sw-label">Avg cycle length</span><span class="sw-val">11 days</span></div>
+  </div>
+  <div class="cta-widget"><div class="cw-title">Close your hard prospects</div><div class="cw-sub">The first presentation is free. No card required.</div><button class="btn-cw2">Get My Free Pitch</button></div>
+</div>
+</div>
+<div class="cta-dark"><h2>Ready to close more?<br/><em>Start with one free pitch.</em></h2><div class="cta-acts"><button class="btn-cw" onclick="showPage('home');scrollToId('pricing')">Get My Free Presentation</button><button class="btn-co" onclick="showPage('home')">← See All Case Studies</button></div></div>
+<footer><div class="foot-inner"><div class="foot-btm"><span class="foot-copy">© 2026 PitchCraft.</span><div class="foot-links"><span class="alink" onclick="showPage('home')">← Back to Home</span></div></div></div></footer>
+</div><!-- /page-legalmachine -->
+
+
+<!-- ── BULLETPROOF MANAGEMENT ── -->
+<div class="page" id="page-bulletproof">
+<div class="cs-hero">
+  <div class="cs-back" onclick="showPage('home')">← Back to all case studies</div>
+  <div class="cs-eyebrow"><span class="cs-industry-tag">🔐 Executive Protection &amp; Security Consulting</span></div>
+  <h1 class="cs-h1">Bulletproof Management closed a $180K engagement<br/><em>from a single cold presentation in 8 days</em></h1>
+  <p class="cs-tagline">High-ticket security consulting doesn't sell on features. It sells on fear, credibility, and specificity. Bulletproof's old pitch had the credibility. PitchCraft added the fear and the specificity.</p>
+  <div class="cs-meta-strip">
+    <div class="cs-meta-cell"><div class="cs-meta-label">Company</div><div class="cs-meta-val">Bulletproof Management</div></div>
+    <div class="cs-meta-cell"><div class="cs-meta-label">Service</div><div class="cs-meta-val">Executive protection, corporate threat assessment, travel security</div></div>
+    <div class="cs-meta-cell"><div class="cs-meta-label">Avg Engagement</div><div class="cs-meta-val">$80K–$250K</div></div>
+    <div class="cs-meta-cell"><div class="cs-meta-label">Target Buyer</div><div class="cs-meta-val">CHRO, CSO, CFO at $200M+ revenue companies</div></div>
+  </div>
+</div>
+<div class="cs-results-strip" style="max-width:1000px;margin:0 auto 0;padding:0 40px"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:48px">
+  <div class="cs-result"><div class="cs-result-num">$180K</div><div class="cs-result-lbl">Value of first engagement from PitchCraft</div></div>
+  <div class="cs-result"><div class="cs-result-num">8 days</div><div class="cs-result-lbl">From first contact to signed agreement</div></div>
+  <div class="cs-result"><div class="cs-result-num">1</div><div class="cs-result-lbl">Presentation sent to close this deal</div></div>
+  <div class="cs-result"><div class="cs-result-num">3 more</div><div class="cs-result-lbl">Opportunities opened from same campaign</div></div>
+</div></div>
+<div class="cs-content">
+<div class="cs-main">
+  <div class="cs-section">
+    <h2 class="cs-section-title">The Problem</h2>
+    <p class="cs-p">Bulletproof Management is run by a former federal protection detail agent and two ex-military security professionals. Their capability was not in question. Their pitch was. Founder James Okafor had been relying almost entirely on referrals and industry relationships to generate business — which worked until it didn't. When referral flow slowed in Q3, they had no pipeline to fall back on.</p>
+    <p class="cs-p">James had tried cold outreach to CHROs and CSOs at Fortune 1000 companies. The emails were vague — "we provide executive protection and threat assessment services" — because the team didn't want to be specific about capability in writing before establishing a relationship. The response rate was under 1%. When they did get meetings, the pitch was a 9-page PDF that described their services in language that sounded like every other security firm.</p>
+    <div class="cs-quote"><p>"The problem is that when nothing has happened, nobody thinks they need us. Our job in the pitch is to make them understand what their exposure actually is — not in a fear-mongering way, but in a 'here's what real data shows about companies your size' way. We weren't doing that."</p><cite>— James Okafor, Founder, Bulletproof Management</cite></div>
+    <p class="cs-p">The market they were targeting — CHROs and CSOs at companies with $200M+ revenue and 500+ employees — received dozens of security vendor pitches per year. The ones that got meetings were the ones that showed up with something specific: specific threat data, specific vulnerability assessment, specific evidence that they'd done their homework on the prospect's organization.</p>
+  </div>
+  <div class="cs-section">
+    <h2 class="cs-section-title">What We <em>Actually Built</em></h2>
+    <p class="cs-p">We built a 10-slide presentation built around a single concept: the Corporate Threat Profile. Rather than opening with Bulletproof's credentials, the pitch opened with data about the prospect's specific exposure — industry threat trends, executive travel patterns, and publicly available information about their leadership team's public profile that created documented security risk.</p>
+    <p class="cs-p">The opening slide for the first target (a $300M distribution company whose COO had a highly public social media presence) showed a calculated threat exposure score built from five data points: industry incident rate, executive public profile size, recent press coverage of the company, employee count, and geographic operating footprint. The score was real. The methodology was sound. It was impossible to dismiss.</p>
+    <div class="stack-table">
+      <div class="stack-row header"><div class="stack-cell">Slide</div><div class="stack-cell">Content &amp; Strategic Purpose</div></div>
+      <div class="stack-row"><div class="stack-cell">Slide 1–2: Your Threat Profile</div><div class="stack-cell">Calculated exposure score for the specific company, built from industry data and public information. Not hypothetical — specific to them. Opens with urgency, not features.</div></div>
+      <div class="stack-row"><div class="stack-cell">Slide 3: Industry Incident Data</div><div class="stack-cell">Real incident data from the prospect's industry vertical. Distribution sector had seen a 34% increase in executive-targeted incidents in the prior 18 months. Data sourced, cited, and visualized.</div></div>
+      <div class="stack-row"><div class="stack-cell">Slide 4: The Gap Assessment</div><div class="stack-cell">Five-dimension security gap analysis: executive travel coverage, digital footprint management, facility access controls, crisis response protocol, and threat intelligence monitoring. Each gap scored and benchmarked against companies of similar size.</div></div>
+      <div class="stack-row"><div class="stack-cell">Slides 5–6: The Concern Path</div><div class="stack-cell">Prospect selects their highest-priority gap. Pitch adapts: "travel security" path shows case studies of how similar distribution executives were targeted during supplier visits. "Digital footprint" path shows how public OSINT on their leadership team creates specific risk vectors.</div></div>
+      <div class="stack-row"><div class="stack-cell">Slides 7–9: Bulletproof's Approach</div><div class="stack-cell">Service capabilities presented as solutions to the specific gaps identified — not as a general capability overview. Background and methodology only after the need has been established.</div></div>
+      <div class="stack-row"><div class="stack-cell">Slide 10: The Engagement Path</div><div class="stack-cell">Two options: a no-cost 48-hour threat assessment (low-commitment entry point) or a full-scope engagement scoping call. Removes the barrier of committing to a large engagement before seeing Bulletproof's work firsthand.</div></div>
+    </div>
+  </div>
+  <div class="cs-section">
+    <h2 class="cs-section-title">Results</h2>
+    <p class="cs-p">The first pitch was sent to the CHRO of a regional distribution company with 800 employees and a leadership team that had recently been featured in a high-profile industry publication. The CHRO responded within four hours of opening the presentation. The threat profile data in slide 1 had named a risk that she had personally raised in an internal meeting two weeks prior.</p>
+    <p class="cs-p">From that first contact to a signed engagement agreement took 8 days. The engagement — a 6-month executive protection and threat monitoring program — came in at $180,000. Three more conversations from the same campaign of 12 pitches are currently in various stages of evaluation, with an estimated combined pipeline value of $340,000.</p>
+    <div class="cs-quote"><p>"She said she'd been trying to get budget for a threat assessment for two quarters and kept getting told 'it's not a priority.' The pitch gave her something she could show the CFO — real data, a clear gap analysis, a specific price. She forwarded it internally and had sign-off in 48 hours. PitchCraft did in one link what six months of internal lobbying couldn't do."</p><cite>— James Okafor, Founder</cite></div>
+    <p class="cs-p">The 48-hour free threat assessment offer was the mechanism that unlocked the deal. It gave the CHRO something tangible to request internally — a specific, time-boxed, no-cost first step that had clear deliverables. It made the ask feel proportionate to the risk, which is exactly what high-ticket security selling requires.</p>
+  </div>
+  <div class="cs-section">
+    <h2 class="cs-section-title">What Went <em>Wrong</em></h2>
+    <div class="wrong-card"><div class="wrong-title">Problem: The threat score methodology wasn't explained</div><div class="wrong-text">The calculated threat exposure score in slide 1 was compelling but unexplained. Two prospects asked how it was calculated. One was skeptical about its validity. Without a methodology note, it looked like a made-up number.</div></div>
+    <div class="fix-card"><div class="fix-title">Fix: Added a "How This Score Was Calculated" tooltip</div><div class="fix-text">A small info icon next to the score expanded to show the five data inputs, their weightings, and the industry benchmark source for each. Sophisticated buyers want to know the logic. Showing the methodology turned a potential objection into a credibility signal.</div></div>
+    <div class="wrong-card"><div class="wrong-title">Problem: Two pitches were sent to companies where the public threat data wasn't alarming</div><div class="wrong-text">Not every prospect had a high-profile executive or industry-specific threat data that would make the threat profile land with urgency. Two pitches opened with threat scores in the "moderate" range and led to responses like "we'll keep you on file."</div></div>
+    <div class="fix-card"><div class="fix-title">Fix: Scoring threshold for the high-urgency opening</div><div class="fix-text">We added a pre-send check: if the calculated threat score was below 55/100, the opening sequence shifted from "Your Threat Profile" to "What Companies Like Yours Are Facing" — industry data first, company-specific data second. Same content, different entry point for lower-urgency profiles.</div></div>
+  </div>
+</div>
+<div class="cs-sidebar">
+  <div class="sidebar-widget">
+    <div class="sw-title">Campaign Stats</div>
+    <div class="sw-stat"><span class="sw-label">Presentations sent</span><span class="sw-val blue">12</span></div>
+    <div class="sw-stat"><span class="sw-label">Responses received</span><span class="sw-val blue">7 (58%)</span></div>
+    <div class="sw-stat"><span class="sw-label">Calls booked</span><span class="sw-val blue">5</span></div>
+    <div class="sw-stat"><span class="sw-label">Deals closed</span><span class="sw-val green">1 (so far)</span></div>
+    <div class="sw-stat"><span class="sw-label">Value of closed deal</span><span class="sw-val green">$180K</span></div>
+    <div class="sw-stat"><span class="sw-label">Active pipeline</span><span class="sw-val blue">$340K</span></div>
+    <div class="sw-stat"><span class="sw-label">Days to close</span><span class="sw-val">8</span></div>
+  </div>
+  <div class="cta-widget"><div class="cw-title">High-ticket selling?</div><div class="cw-sub">The stakes are higher. The pitch needs to match. First one free.</div><button class="btn-cw2">Get My Free Pitch</button></div>
+</div>
+</div>
+<div class="cta-dark"><h2>Ready to close more?<br/><em>Start with one free pitch.</em></h2><div class="cta-acts"><button class="btn-cw" onclick="showPage('home');scrollToId('pricing')">Get My Free Presentation</button><button class="btn-co" onclick="showPage('home')">← See All Case Studies</button></div></div>
+<footer><div class="foot-inner"><div class="foot-btm"><span class="foot-copy">© 2026 PitchCraft.</span><div class="foot-links"><span class="alink" onclick="showPage('home')">← Back to Home</span></div></div></div></footer>
+</div><!-- /page-bulletproof -->
+
+
+<!-- ── GDnD ARCHITECTS ── -->
+<div class="page" id="page-gdnd">
+<div class="cs-hero">
+  <div class="cs-back" onclick="showPage('home')">← Back to all case studies</div>
+  <div class="cs-eyebrow"><span class="cs-industry-tag">🏗️ Architecture &amp; Design</span></div>
+  <h1 class="cs-h1">GDnD Architects raised their bid win rate from 22% to 58%<br/><em>by replacing PDFs with presentations that talked back</em></h1>
+  <p class="cs-tagline">They were losing bids to firms with half their portfolio quality. The problem wasn't the work. It was how the work was presented. A PDF can't ask questions. PitchCraft could.</p>
+  <div class="cs-meta-strip">
+    <div class="cs-meta-cell"><div class="cs-meta-label">Company</div><div class="cs-meta-val">GDnD Architects</div></div>
+    <div class="cs-meta-cell"><div class="cs-meta-label">Specialty</div><div class="cs-meta-val">Commercial, hospitality, mixed-use</div></div>
+    <div class="cs-meta-cell"><div class="cs-meta-label">Typical Project Value</div><div class="cs-meta-val">$400K–$2M fees</div></div>
+    <div class="cs-meta-cell"><div class="cs-meta-label">Previous Win Rate</div><div class="cs-meta-val">22% on competitive bids</div></div>
+  </div>
+</div>
+<div class="cs-results-strip" style="max-width:1000px;margin:0 auto 0;padding:0 40px"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:48px">
+  <div class="cs-result"><div class="cs-result-num">58%</div><div class="cs-result-lbl">New bid win rate (from 22%)</div></div>
+  <div class="cs-result"><div class="cs-result-num">$1.6M</div><div class="cs-result-lbl">In new project fees won in first 4 months</div></div>
+  <div class="cs-result"><div class="cs-result-num">7/12</div><div class="cs-result-lbl">Bids won from 12 pitches sent</div></div>
+  <div class="cs-result"><div class="cs-result-num">4.8/5</div><div class="cs-result-lbl">Avg prospect feedback score on pitch quality</div></div>
+</div></div>
+<div class="cs-content">
+<div class="cs-main">
+  <div class="cs-section">
+    <h2 class="cs-section-title">The Problem</h2>
+    <p class="cs-p">GDnD Architects had a 14-year portfolio that included award-winning hospitality projects, a landmark mixed-use development in the Pacific Northwest, and a growing reputation in sustainable commercial build. Founders Grace and Daniel Nakamura had built something worth being proud of. But they were losing competitive bids to firms they considered less capable.</p>
+    <p class="cs-p">The evaluation process for architecture bids involves a shortlist, a proposal submission, and — if they made the cut — an in-person presentation. GDnD was making shortlists consistently. They were losing at the proposal and presentation stage at a rate that suggested the problem was in how they presented, not what they had built.</p>
+    <div class="cs-quote"><p>"We lost a hotel project last year to a firm that had a beautiful, interactive RFP response. Ours was a 38-page PDF. Same quality of portfolio. We didn't even make the final presentation. The client said our 'materials didn't feel current.' A PDF lost us a $900K project."</p><cite>— Grace Nakamura, Co-founder, GDnD Architects</cite></div>
+    <p class="cs-p">The architecture proposal process had changed. Clients — particularly hospitality and mixed-use developers — were making enormous financial commitments based on their confidence in the design team. A static PDF couldn't communicate the collaborative, iterative nature of GDnD's process. It couldn't show the client what it felt like to work with them. PitchCraft could.</p>
+  </div>
+  <div class="cs-section">
+    <h2 class="cs-section-title">What We <em>Actually Built</em></h2>
+    <p class="cs-p">We interviewed six clients who had chosen GDnD for projects in the prior two years. The consistent answer to "why did you choose GDnD" was the same across all six: "They felt like they understood our vision before we'd fully articulated it." That insight became the architecture of the pitch.</p>
+    <p class="cs-p">Every PitchCraft presentation for GDnD started with a project discovery module — three to four questions that asked the client to characterize their vision, their constraints, and what a successful outcome looked like to them. The answers restructured the rest of the presentation to reflect their priorities back at them. A client who prioritized "guest experience" got a different middle section than a client whose primary concern was "budget certainty."</p>
+    <div class="stack-table">
+      <div class="stack-row header"><div class="stack-cell">Presentation Section</div><div class="stack-cell">Design Logic</div></div>
+      <div class="stack-row"><div class="stack-cell">Vision Discovery (Slides 1–3)</div><div class="stack-cell">Client selects project priority (experience, cost certainty, timeline, sustainability). Selects architectural character (contemporary, regional, contextual, landmark). Selects collaboration style (involved, guided, outcomes-only). 3 answers reshape 8 slides.</div></div>
+      <div class="stack-row"><div class="stack-cell">Portfolio Match (Slides 4–6)</div><div class="stack-cell">Three past projects surfaced based on the answers — most relevant portfolio work first. Each project shown with before/after, client outcome, and a note on how it matches the prospect's stated priorities.</div></div>
+      <div class="stack-row"><div class="stack-cell">Project Audit (Slide 7)</div><div class="stack-cell">Site analysis specific to the prospect's project: zoning context, programmatic benchmarks for their typology, and 3 design challenges GDnD had identified from available site and program information.</div></div>
+      <div class="stack-row"><div class="stack-cell">The Process (Slides 8–10)</div><div class="stack-cell">Phase-by-phase process overview adapted to their stated collaboration style. "Outcomes-only" clients got a streamlined view of milestones and deliverables. "Involved" clients got a detailed look at touchpoints, review sessions, and decision gates.</div></div>
+      <div class="stack-row"><div class="stack-cell">The Ask (Slides 11–13)</div><div class="stack-cell">Fee structure, timeline, and team introduction personalized to the project scope. Three engagement structures offered — full service, design + specification, or concept + procurement support.</div></div>
+    </div>
+  </div>
+  <div class="cs-section">
+    <h2 class="cs-section-title">Results</h2>
+    <p class="cs-p">GDnD sent 12 PitchCraft presentations over a four-month period. They won 7 of those bids — a win rate of 58.3%, compared to their historical rate of approximately 22%. Total project fees from those 7 wins came to $1.6M across hospitality, commercial office, and mixed-use projects.</p>
+    <p class="cs-p">Three of the wins came from clients who had initially been leaning toward a competing firm. In two cases, the clients noted specifically that GDnD's proposal felt more aligned with their vision than the other submissions — not because the work was different, but because the presentation made the vision feel heard.</p>
+    <div class="cs-quote"><p>"A client told us that reading our proposal felt like we'd had a conversation with them that we hadn't actually had yet. That's exactly what we were trying to do. Their priorities shaped the pitch. They could see their own language reflected back at them."</p><cite>— Daniel Nakamura, Co-founder, GDnD Architects</cite></div>
+    <p class="cs-p">One unexpected outcome: three clients who chose GDnD mentioned the proposal experience specifically when referring new projects. One developer referred two of his colleagues with the note that "their pitch process is unlike anything I've seen in architecture." Referrals from the pitch itself — not from the completed project — are a new lead source for the firm.</p>
+  </div>
+  <div class="cs-section">
+    <h2 class="cs-section-title">What Went <em>Wrong</em></h2>
+    <div class="wrong-card"><div class="wrong-title">Problem: The discovery questions slowed some clients down</div><div class="wrong-text">Two clients — both institutional developers with formal RFP processes — found the opening discovery questions unexpected. One responded that the "quiz format felt informal for a formal submission." The presentation wasn't fitting the context.</div></div>
+    <div class="fix-card"><div class="fix-title">Fix: A formal mode for institutional submissions</div><div class="fix-text">We built a second entry point for institutional RFP contexts: instead of discovery questions, the client was taken directly to the portfolio and audit sections, with a project priority selector available as a sidebar rather than a gate. Informal clients got the discovery-first path. Institutional clients got the portfolio-first path. Both could reach the same depth of personalization — just through different routes.</div></div>
+    <div class="wrong-card"><div class="wrong-title">Problem: Portfolio images loaded slowly on some hotel project views</div><div class="wrong-text">GDnD's portfolio images were high-resolution renders — some over 8MB. Three clients reported slow loading on the portfolio section. One gave up before seeing two of the three matched projects. On a $900K fee opportunity, that's an unacceptable friction point.</div></div>
+    <div class="fix-card"><div class="fix-title">Fix: Progressive loading with compressed preview images</div><div class="fix-text">We compressed all presentation images to under 400KB for the initial load, with the full-resolution version loading in the background. The client saw a sharp preview image immediately, with the full-resolution version replacing it once loaded. Load time perception dropped dramatically, and no further feedback on image loading was received.</div></div>
+  </div>
+</div>
+<div class="cs-sidebar">
+  <div class="sidebar-widget">
+    <div class="sw-title">Bid Performance</div>
+    <div class="sw-stat"><span class="sw-label">Win rate (before)</span><span class="sw-val red">22%</span></div>
+    <div class="sw-stat"><span class="sw-label">Win rate (after)</span><span class="sw-val green">58%</span></div>
+    <div class="sw-stat"><span class="sw-label">Pitches sent</span><span class="sw-val blue">12</span></div>
+    <div class="sw-stat"><span class="sw-label">Bids won</span><span class="sw-val blue">7</span></div>
+    <div class="sw-stat"><span class="sw-label">Total fees (4 months)</span><span class="sw-val green">$1.6M</span></div>
+    <div class="sw-stat"><span class="sw-label">Prospect feedback score</span><span class="sw-val blue">4.8/5</span></div>
+  </div>
+  <div class="cta-widget"><div class="cw-title">Winning more bids?</div><div class="cw-sub">First presentation is free. No card required.</div><button class="btn-cw2">Get My Free Pitch</button></div>
+</div>
+</div>
+<div class="cta-dark"><h2>Ready to close more?<br/><em>Start with one free pitch.</em></h2><div class="cta-acts"><button class="btn-cw" onclick="showPage('home');scrollToId('pricing')">Get My Free Presentation</button><button class="btn-co" onclick="showPage('home')">← See All Case Studies</button></div></div>
+<footer><div class="foot-inner"><div class="foot-btm"><span class="foot-copy">© 2026 PitchCraft.</span><div class="foot-links"><span class="alink" onclick="showPage('home')">← Back to Home</span></div></div></div></footer>
+</div><!-- /page-gdnd -->
+
+
+<!-- ── BENE OPTICS ── -->
+<div class="page" id="page-beneoptics">
+<div class="cs-hero">
+  <div class="cs-back" onclick="showPage('home')">← Back to all case studies</div>
+  <div class="cs-eyebrow"><span class="cs-industry-tag">👓 Premium Retail — Site Expansion</span></div>
+  <h1 class="cs-h1">Bene Optics secured 3 flagship locations and<br/><em>negotiated landlords down 18% before touring the sites</em></h1>
+  <p class="cs-tagline">Most retailers pitch themselves to landlords. Bene Optics flipped the dynamic — the pitch made landlords feel lucky to have them. Here's exactly how that happened.</p>
+  <div class="cs-meta-strip">
+    <div class="cs-meta-cell"><div class="cs-meta-label">Company</div><div class="cs-meta-val">Bene Optics</div></div>
+    <div class="cs-meta-cell"><div class="cs-meta-label">Business</div><div class="cs-meta-val">Premium optical retail — 4 existing locations</div></div>
+    <div class="cs-meta-cell"><div class="cs-meta-label">Expansion Goal</div><div class="cs-meta-val">3 new flagship locations in high-foot-traffic centers</div></div>
+    <div class="cs-meta-cell"><div class="cs-meta-label">Engagement Duration</div><div class="cs-meta-val">12 weeks</div></div>
+  </div>
+</div>
+<div class="cs-results-strip" style="max-width:1000px;margin:0 auto 0;padding:0 40px"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:48px">
+  <div class="cs-result"><div class="cs-result-num">3</div><div class="cs-result-lbl">New flagship locations secured</div></div>
+  <div class="cs-result"><div class="cs-result-num">18%</div><div class="cs-result-lbl">Average rent concession negotiated</div></div>
+  <div class="cs-result"><div class="cs-result-num">7 wks</div><div class="cs-result-lbl">Average time from first contact to signed lease</div></div>
+  <div class="cs-result"><div class="cs-result-num">2 of 3</div><div class="cs-result-lbl">Landlords who reached out to Bene first after seeing the pitch</div></div>
+</div></div>
+<div class="cs-content">
+<div class="cs-main">
+  <div class="cs-section">
+    <h2 class="cs-section-title">The Problem</h2>
+    <p class="cs-p">Founder Isabelle Bene had grown the Bene Optics brand from a single boutique to four well-regarded premium optical locations over nine years. The stores had strong average transaction values, a loyal repeat customer base, and a brand identity that fit well in affluent retail corridors. The expansion to three new flagship locations was a natural next step. The problem was the leasing process.</p>
+    <p class="cs-p">In premium retail real estate, landlords — particularly large REIT operators and mall management companies — have enormous leverage. They receive dozens of tenant inquiries per month and select tenants based on their assessment of brand strength, traffic potential, and co-tenancy fit. A small optical chain with four locations doesn't walk in with obvious bargaining power. The conversations were going slowly, and the initial offers were coming in well above Bene's target range.</p>
+    <div class="cs-quote"><p>"We were being treated like a small tenant asking for a favor. We had strong numbers — our revenue per square foot was in the top 15% for our category — but we had no way to make that land without sitting through an entire negotiation. I wanted the data to be the conversation-opener, not something we'd have to fight to get on the table."</p><cite>— Isabelle Bene, Founder &amp; CEO</cite></div>
+    <p class="cs-p">The insight was straightforward: landlords care about one thing above all others — revenue per square foot and tenant mix. If you can make the case that you are a better revenue-per-sqft performer than the tenant currently in a space — or better than the category average for that center — you've changed the dynamic. The pitch needed to do that math for them, upfront, before any negotiations began.</p>
+  </div>
+  <div class="cs-section">
+    <h2 class="cs-section-title">What We <em>Actually Built</em></h2>
+    <p class="cs-p">We built a different kind of pitch for Bene. Rather than a tenant-to-landlord presentation, we built what we called a Tenant Performance Brief — a document structured the way a REIT asset manager would analyze a potential tenant, using the metrics that landlords actually care about. Bene brought the data. We built the frame.</p>
+    <p class="cs-p">The presentation opened with Bene's revenue per square foot across all four locations — a number that sat 31% above the category average for premium optical. It then showed co-tenancy data: Bene's best-performing location shared a corridor with six other retailers whose performance had improved since Bene opened, a correlation that pointed to a positive halo effect. It showed customer dwell time and return visit rate. It showed average transaction value. It made the case, in landlord language, that Bene was a better tenant than most of what they were being asked to compete against.</p>
+    <div class="stack-table">
+      <div class="stack-row header"><div class="stack-cell">Section</div><div class="stack-cell">Content &amp; Strategic Purpose</div></div>
+      <div class="stack-row"><div class="stack-cell">Tenant Performance Data</div><div class="stack-cell">Bene's revenue/sqft benchmarked against category average. Dwell time, transaction value, return visit rate. All four locations presented as a portfolio.</div></div>
+      <div class="stack-row"><div class="stack-cell">Center Fit Analysis</div><div class="stack-cell">Personalized for each specific retail center: co-tenancy gap analysis showing which adjacent categories Bene would complement, and which demographics in the center's catchment area over-indexed for premium optical spend.</div></div>
+      <div class="stack-row"><div class="stack-cell">The Opportunity Path</div><div class="stack-cell">Landlord selects their current tenant mix priority (fashion, wellness, food &amp; beverage, specialty). Presentation shows how a premium optical anchor fits the selected mix and which visitor segment it activates.</div></div>
+      <div class="stack-row"><div class="stack-cell">Case Study: The Halo Effect</div><div class="stack-cell">Data from Bene's existing best-performing location showing traffic contribution and neighboring tenant performance before/after Bene opened. Visual, specific, and surprising.</div></div>
+      <div class="stack-row"><div class="stack-cell">The Proposal</div><div class="stack-cell">Specific terms requested — square footage range, preferred corridor, lease duration, and construction allowance expectations — framed as a conversation starter, not a demand.</div></div>
+    </div>
+  </div>
+  <div class="cs-section">
+    <h2 class="cs-section-title">Results</h2>
+    <p class="cs-p">Bene sent personalized presentations to 9 retail landlords over a 12-week period. Seven responded with interest. Five progressed to site tours. Three signed leases — all at terms below the initial offer, with an average rent concession of 18% and construction allowances that had not been initially offered.</p>
+    <p class="cs-p">The most unexpected outcome: two of the three landlords who eventually signed reached out to Bene first after receiving the presentation — before Isabelle had followed up. Both mentioned the revenue-per-sqft data specifically as the reason they wanted to re-engage. One landlord said he'd shared the Tenant Performance Brief with his asset management team as an example of "how a tenant should present themselves."</p>
+    <div class="cs-quote"><p>"Landlord 2 called us. He called us. That doesn't happen. He'd seen the pitch, shared it with his team, and they all agreed they wanted Bene in the center. We went into the negotiation with them motivated to close us, not the other way around. The whole dynamic was different."</p><cite>— Isabelle Bene, Founder &amp; CEO</cite></div>
+    <p class="cs-p">The three locations secured represent an estimated $3.2M in annual revenue potential based on Bene's historical revenue-per-sqft performance at comparable sites. Total lease negotiation savings from the concessions came to approximately $380,000 over the initial lease terms.</p>
+  </div>
+  <div class="cs-section">
+    <h2 class="cs-section-title">What Went <em>Wrong</em></h2>
+    <div class="wrong-card"><div class="wrong-title">Problem: One landlord shared the pitch with a competitor tenant</div><div class="wrong-text">Bene's revenue data was more specific than we should have made it. One landlord forwarded the presentation to another optical chain they were also courting. Bene's performance benchmarks were now visible to a direct competitor. Isabelle found out when the competitor referenced "industry benchmarks" in a negotiation that turned out to be Bene's actual numbers.</div></div>
+    <div class="fix-card"><div class="fix-title">Fix: Restricted sharing + NDA language in footer</div><div class="fix-text">We added a "Confidential — Prepared for [Landlord Name] Only" header to every presentation and a brief confidentiality note in the footer. We also removed the most specific per-location data from the public-facing section and moved it to a "shared on request" supplemental document. The pitch retained its persuasive data points without the proprietary specifics.</div></div>
+    <div class="wrong-card"><div class="wrong-title">Problem: The center fit analysis was only as good as the data we could find</div><div class="wrong-text">For two of the smaller retail centers, public foot traffic and co-tenancy data was limited. Those two presentations had weaker center-specific sections, and both resulted in less enthusiastic responses than the presentations with stronger location data.</div></div>
+    <div class="fix-card"><div class="fix-title">Fix: A "data confidence" indicator on each section</div><div class="fix-text">We added a small note to sections built on limited data: "Based on available public data — we'd welcome sharing your internal metrics to sharpen this analysis." It turned a weakness into a collaboration invitation, and one landlord actually sent Isabelle their internal traffic reports as a result.</div></div>
+  </div>
+</div>
+<div class="cs-sidebar">
+  <div class="sidebar-widget">
+    <div class="sw-title">Expansion Results</div>
+    <div class="sw-stat"><span class="sw-label">Landlords pitched</span><span class="sw-val blue">9</span></div>
+    <div class="sw-stat"><span class="sw-label">Responses received</span><span class="sw-val blue">7 (78%)</span></div>
+    <div class="sw-stat"><span class="sw-label">Sites toured</span><span class="sw-val blue">5</span></div>
+    <div class="sw-stat"><span class="sw-label">Leases signed</span><span class="sw-val green">3</span></div>
+    <div class="sw-stat"><span class="sw-label">Avg rent concession</span><span class="sw-val green">18%</span></div>
+    <div class="sw-stat"><span class="sw-label">Avg time to signed lease</span><span class="sw-val">7 weeks</span></div>
+    <div class="sw-stat"><span class="sw-label">Landlords who called first</span><span class="sw-val green">2 of 3</span></div>
+  </div>
+  <div class="cta-widget"><div class="cw-title">Flip the dynamic</div><div class="cw-sub">Make them want you. First pitch is free.</div><button class="btn-cw2">Get My Free Pitch</button></div>
+</div>
+</div>
+<div class="cta-dark"><h2>Ready to close more?<br/><em>Start with one free pitch.</em></h2><div class="cta-acts"><button class="btn-cw" onclick="showPage('home');scrollToId('pricing')">Get My Free Presentation</button><button class="btn-co" onclick="showPage('home')">← See All Case Studies</button></div></div>
+<footer><div class="foot-inner"><div class="foot-btm"><span class="foot-copy">© 2026 PitchCraft.</span><div class="foot-links"><span class="alink" onclick="showPage('home')">← Back to Home</span></div></div></div></footer>
+</div><!-- /page-beneoptics -->
+
+
+<script>
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  initReveal();
+}
+function showCase(id) {
+  showPage(id);
+}
+function scrollToId(id) {
+  setTimeout(() => {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 100);
+}
+
+function initReveal() {
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('in');
+      const kids = e.target.querySelectorAll('.step,.pc2,.tc,.cs-card');
+      kids.forEach((k, i) => {
+        k.style.transitionDelay = `${i * 0.08}s`;
+        k.classList.add('reveal', 'in');
+      });
+    });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.reveal').forEach(el => {
+    el.classList.remove('in');
+    obs.observe(el);
+  });
+}
+initReveal();
+</script>
+</body>
+</html>
